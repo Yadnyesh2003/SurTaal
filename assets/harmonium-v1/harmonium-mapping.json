@@ -1,0 +1,236 @@
+{
+  "h36": {
+    "audio": "./assets/harmonium-v1/h36.mp3",
+    "swara": "Sa",
+    "variant": "shuddha",
+    "octave": 0
+  },
+  "h37": {
+    "audio": "./assets/harmonium-v1/h37.mp3",
+    "swara": "re",
+    "variant": "komal",
+    "octave": 0
+  },
+  "h38": {
+    "audio": "./assets/harmonium-v1/h38.mp3",
+    "swara": "Re",
+    "variant": "shuddha",
+    "octave": 0
+  },
+  "h39": {
+    "audio": "./assets/harmonium-v1/h39.mp3",
+    "swara": "ga",
+    "variant": "komal",
+    "octave": 0
+  },
+  "h40": {
+    "audio": "./assets/harmonium-v1/h40.mp3",
+    "swara": "Ga",
+    "variant": "shuddha",
+    "octave": 0
+  },
+  "h41": {
+    "audio": "./assets/harmonium-v1/h41.mp3",
+    "swara": "Ma",
+    "variant": "shuddha",
+    "octave": 0
+  },
+  "h42": {
+    "audio": "./assets/harmonium-v1/h42.mp3",
+    "swara": "Ma'",
+    "variant": "tivra",
+    "octave": 0
+  },
+  "h43": {
+    "audio": "./assets/harmonium-v1/h43.mp3",
+    "swara": "Pa",
+    "variant": "shuddha",
+    "octave": 0
+  },
+  "h44": {
+    "audio": "./assets/harmonium-v1/h44.mp3",
+    "swara": "dha",
+    "variant": "komal",
+    "octave": 0
+  },
+  "h45": {
+    "audio": "./assets/harmonium-v1/h45.mp3",
+    "swara": "Dha",
+    "variant": "shuddha",
+    "octave": 0
+  },
+  "h46": {
+    "audio": "./assets/harmonium-v1/h46.mp3",
+    "swara": "ni",
+    "variant": "komal",
+    "octave": 0
+  },
+  "h47": {
+    "audio": "./assets/harmonium-v1/h47.mp3",
+    "swara": "Ni",
+    "variant": "shuddha",
+    "octave": 0
+  },
+  "h48": {
+    "audio": "./assets/harmonium-v1/h48.mp3",
+    "swara": "Sa",
+    "variant": "shuddha",
+    "octave": 1
+  },
+  "h49": {
+    "audio": "./assets/harmonium-v1/h49.mp3",
+    "swara": "re",
+    "variant": "komal",
+    "octave": 1
+  },
+  "h50": {
+    "audio": "./assets/harmonium-v1/h50.mp3",
+    "swara": "Re",
+    "variant": "shuddha",
+    "octave": 1
+  },
+  "h51": {
+    "audio": "./assets/harmonium-v1/h51.mp3",
+    "swara": "ga",
+    "variant": "komal",
+    "octave": 1
+  },
+  "h52": {
+    "audio": "./assets/harmonium-v1/h52.mp3",
+    "swara": "Ga",
+    "variant": "shuddha",
+    "octave": 1
+  },
+  "h53": {
+    "audio": "./assets/harmonium-v1/h53.mp3",
+    "swara": "Ma",
+    "variant": "shuddha",
+    "octave": 1
+  },
+  "h54": {
+    "audio": "./assets/harmonium-v1/h54.mp3",
+    "swara": "Ma'",
+    "variant": "tivra",
+    "octave": 1
+  },
+  "h55": {
+    "audio": "./assets/harmonium-v1/h55.mp3",
+    "swara": "Pa",
+    "variant": "shuddha",
+    "octave": 1
+  },
+  "h56": {
+    "audio": "./assets/harmonium-v1/h56.mp3",
+    "swara": "dha",
+    "variant": "komal",
+    "octave": 1
+  },
+  "h57": {
+    "audio": "./assets/harmonium-v1/h57.mp3",
+    "swara": "Dha",
+    "variant": "shuddha",
+    "octave": 1
+  },
+  "h58": {
+    "audio": "./assets/harmonium-v1/h58.mp3",
+    "swara": "ni",
+    "variant": "komal",
+    "octave": 1
+  },
+  "h59": {
+    "audio": "./assets/harmonium-v1/h59.mp3",
+    "swara": "Ni",
+    "variant": "shuddha",
+    "octave": 1
+  },
+  "h60": {
+    "audio": "./assets/harmonium-v1/h60.mp3",
+    "swara": "Sa",
+    "variant": "shuddha",
+    "octave": 2
+  },
+  "h61": {
+    "audio": "./assets/harmonium-v1/h61.mp3",
+    "swara": "re",
+    "variant": "komal",
+    "octave": 2
+  },
+  "h62": {
+    "audio": "./assets/harmonium-v1/h62.mp3",
+    "swara": "Re",
+    "variant": "shuddha",
+    "octave": 2
+  },
+  "h63": {
+    "audio": "./assets/harmonium-v1/h63.mp3",
+    "swara": "ga",
+    "variant": "komal",
+    "octave": 2
+  },
+  "h64": {
+    "audio": "./assets/harmonium-v1/h64.mp3",
+    "swara": "Ga",
+    "variant": "shuddha",
+    "octave": 2
+  },
+  "h65": {
+    "audio": "./assets/harmonium-v1/h65.mp3",
+    "swara": "Ma",
+    "variant": "shuddha",
+    "octave": 2
+  },
+  "h66": {
+    "audio": "./assets/harmonium-v1/h66.mp3",
+    "swara": "Ma'",
+    "variant": "tivra",
+    "octave": 2
+  },
+  "h67": {
+    "audio": "./assets/harmonium-v1/h67.mp3",
+    "swara": "Pa",
+    "variant": "shuddha",
+    "octave": 2
+  },
+  "h68": {
+    "audio": "./assets/harmonium-v1/h68.mp3",
+    "swara": "dha",
+    "variant": "komal",
+    "octave": 2
+  },
+  "h69": {
+    "audio": "./assets/harmonium-v1/h69.mp3",
+    "swara": "Dha",
+    "variant": "shuddha",
+    "octave": 2
+  },
+  "h70": {
+    "audio": "./assets/harmonium-v1/h70.mp3",
+    "swara": "ni",
+    "variant": "komal",
+    "octave": 2
+  },
+  "h71": {
+    "audio": "./assets/harmonium-v1/h71.mp3",
+    "swara": "Ni",
+    "variant": "shuddha",
+    "octave": 2
+  },
+  "h72": {
+    "audio": "./assets/harmonium-v1/h72.mp3",
+    "swara": "Sa",
+    "variant": "shuddha",
+    "octave": 3
+  },
+  "h73": {
+    "audio": "./assets/harmonium-v1/h73.mp3",
+    "swara": "re",
+    "variant": "komal",
+    "octave": 3
+  },
+  "h74": {
+    "audio": "./assets/harmonium-v1/h74.mp3",
+    "swara": "Re",
+    "variant": "shuddha",
+    "octave": 3
+  }
+}

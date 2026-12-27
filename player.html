@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabla Kayda Keyboard &amp; Practice Simulator — ABGMV Gandharva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090b10;
+      color: #e6eaf2;
+      overflow-x: hidden;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    /* Tactile bol key feedback */
+    .bol-key {
+      transition: transform 65ms ease, box-shadow 120ms ease, border-color 120ms ease, background-color 120ms ease;
+      touch-action: manipulation;
+    }
+    .bol-key:active,
+    .bol-key.is-hit {
+      transform: translateY(2px) scale(0.985);
+      border-color: #f59e0b !important;
+      background-color: rgba(245, 158, 11, 0.22) !important;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.5), 0 10px 24px -8px rgba(245, 158, 11, 0.45);
+    }
+    .matra-slot.is-active {
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.22) 0%, rgba(180, 83, 9, 0.14) 100%);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.55), 0 0 22px -6px rgba(245, 158, 11, 0.5);
+    }
+    .matra-slot.is-selected {
+      outline: 2px solid #38bdf8;
+      outline-offset: -2px;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1017;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #252c3b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3a445a;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#090b10] text-slate-100 antialiased selection:bg-amber-500/30 selection:text-amber-200">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090b10]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-400 shadow-inner">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="3.5" />
+            <path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-semibold tracking-tight text-white sm:text-lg">Tabla Kayda Keyboard</h1>
+            <span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-300">ABGMV Gandharva</span>
+          </div>
+          <p class="text-xs text-slate-400">Lookahead Web Audio Scheduler · 13-Stroke Layering · LocalStorage &amp; Python Export</p>
+        </div>
+      </div>
+
+      <!-- Status & Quick Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="audioStatusBadge" class="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/90 px-3 py-1.5 text-xs text-slate-300">
+          <span id="audioDot" class="h-2 w-2 rounded-full bg-amber-400"></span>
+          <span id="audioStatusText">Synth + Layered Ready</span>
+        </div>
+        <button id="openAssetsBtn" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500 hover:bg-slate-800 transition">
+          Asset Loader (<span id="loadedCount">0</span>/13)
+        </button>
+        <button id="openTihaaiBtn" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500 hover:bg-slate-800 transition">
+          Tihaai Check
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Message Banner (replaces alert/confirm) -->
+  <div id="toastBanner" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-amber-500/40 bg-slate-900/95 px-4 py-3 text-sm text-slate-100 shadow-2xl backdrop-blur">
+    <div class="flex items-center gap-2.5">
+      <span class="h-2 w-2 shrink-0 rounded-full bg-amber-400"></span>
+      <span id="toastMessage">Saved</span>
+    </div>
+  </div>
+
+  <main class="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-6">
+    <!-- Transport & Taal Control Bar -->
+    <section class="rounded-2xl border border-slate-800/90 bg-[#10141d] p-4 shadow-xl">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center">
+        <!-- Transport Buttons + Live Readout -->
+        <div class="flex flex-wrap items-center gap-2.5 lg:col-span-4">
+          <button id="playBtn" class="flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-400 transition">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+            <span id="playBtnLabel">Play</span>
+          </button>
+          <button id="stopBtn" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm font-medium text-slate-200 hover:bg-slate-800 transition">
+            Stop
+          </button>
+          <div class="ml-auto flex items-center gap-3 rounded-xl border border-slate-800 bg-[#0b0e14] px-3.5 py-2 text-xs lg:ml-0">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-500">Avartan</div>
+              <div id="avartanReadout" class="mono text-sm font-semibold text-amber-300">0</div>
+            </div>
+            <div class="h-7 w-px bg-slate-800"></div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-500">Matra</div>
+              <div id="matraReadout" class="mono text-sm font-semibold text-white">—</div>
+            </div>
+            <div class="h-7 w-px bg-slate-800"></div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-500">Lay</div>
+              <div id="layReadout" class="mono text-sm font-semibold text-sky-300">1x</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BPM, Lay Mode, Cycles -->
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-5">
+          <div class="rounded-xl border border-slate-800/90 bg-[#0b0e14] px-3 py-2">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>BPM</span>
+              <span id="bpmValue" class="mono font-semibold text-amber-300">80</span>
+            </div>
+            <input id="bpmSlider" type="range" min="35" max="220" value="80" class="mt-1.5 w-full accent-amber-400" />
+          </div>
+
+          <div class="rounded-xl border border-slate-800/90 bg-[#0b0e14] px-3 py-2">
+            <label for="layModeSelect" class="block text-[11px] text-slate-400">Lay / Progression</label>
+            <select id="layModeSelect" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs font-medium text-slate-100 focus:border-amber-400 focus:outline-none">
+              <option value="1">Thah (1x)</option>
+              <option value="2">Dugun (2x)</option>
+              <option value="4">Chaugun (4x)</option>
+              <option value="auto-1-2">1x → 2x Auto</option>
+              <option value="auto-1-2-4">1x → 2x → 4x Auto</option>
+            </select>
+          </div>
+
+          <div class="rounded-xl border border-slate-800/90 bg-[#0b0e14] px-3 py-2">
+            <label for="cyclesInput" class="block text-[11px] text-slate-400">Avartans / Lay</label>
+            <input id="cyclesInput" type="number" min="1" max="64" value="2" class="mono mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-100 focus:border-amber-400 focus:outline-none" />
+          </div>
+
+          <div class="rounded-xl border border-slate-800/90 bg-[#0b0e14] px-3 py-2">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Sur (cents)</span>
+              <span id="surValue" class="mono text-slate-200">0</span>
+            </div>
+            <input id="surSlider" type="range" min="-600" max="600" step="25" value="0" class="mt-1.5 w-full accent-sky-400" />
+          </div>
+        </div>
+
+        <!-- Taal Selector -->
+        <div class="flex items-center gap-2 lg:col-span-3">
+          <div class="flex-1 rounded-xl border border-slate-800/90 bg-[#0b0e14] px-3 py-2">
+            <label for="taalSelect" class="block text-[11px] text-slate-400">Taal (Vibhaag Structure)</label>
+            <select id="taalSelect" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs font-medium text-slate-100 focus:border-amber-400 focus:outline-none"></select>
+          </div>
+          <div id="customMatraWrap" class="hidden w-24 rounded-xl border border-slate-800/90 bg-[#0b0e14] px-2.5 py-2">
+            <label for="customMatraInput" class="block text-[11px] text-slate-400">Matras</label>
+            <input id="customMatraInput" type="number" min="3" max="32" value="16" class="mono mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-100" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Presets & Save/Load/Export Strip -->
+    <section class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-[#10141d]/80 px-4 py-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-medium text-slate-400">Presets:</span>
+        <button data-preset="kayda-tite" class="preset-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 hover:border-amber-500/60 hover:text-amber-300 transition">
+          Dha Dha Ti Te | Dha Dha Tin Na
+        </button>
+        <button data-preset="kayda-tirakita" class="preset-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 hover:border-amber-500/60 hover:text-amber-300 transition">
+          Tirakita Kayda (2 Lines)
+        </button>
+        <button data-preset="teentaal-theka" class="preset-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 hover:border-amber-500/60 hover:text-amber-300 transition">
+          Teentaal Theka (16)
+        </button>
+        <select id="savedSimulationsSelect" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-amber-400 focus:outline-none">
+          <option value="">Saved Simulations…</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="simNameInput" type="text" placeholder="Kayda name…" class="w-40 rounded-lg border border-slate-700 bg-[#0b0e14] px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:border-amber-400 focus:outline-none" />
+        <button id="saveSimBtn" class="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/25 transition">
+          Save
+        </button>
+        <button id="exportJsonBtn" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800 transition">
+          JSON
+        </button>
+        <button id="exportPyBtn" class="rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-500/25 transition">
+          Download .py
+        </button>
+        <label class="cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800 transition">
+          Import JSON
+          <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Matra Sequencer Grid -->
+    <section class="rounded-2xl border border-slate-800/90 bg-[#10141d] p-4 shadow-xl sm:p-5">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold text-white sm:text-base">Kayda Sequencer &amp; Matra Grid</h2>
+          <p class="text-xs text-slate-400">Click a slot to select, then tap the Tabla Keyboard below—or type bols directly. Use subdivisions for <span class="mono text-amber-300">1x / 2x / 4x</span> inside a matra.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="addSlotBtn" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800 transition">+ Slot</button>
+          <button id="removeSlotBtn" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800 transition">− Slot</button>
+          <button id="clearGridBtn" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs text-rose-300 hover:bg-rose-500/20 transition">Clear</button>
+        </div>
+      </div>
+
+      <!-- Quick Bol Text Parser -->
+      <div class="mb-4 flex flex-col gap-2 sm:flex-row">
+        <input id="bolStringInput" type="text" value="dha dha ti te dha dha tin na ta ta ti te dha dha dhin na"
+          class="mono flex-1 rounded-xl border border-slate-800 bg-[#0b0e14] px-3.5 py-2 text-xs text-amber-200 placeholder:text-slate-600 focus:border-amber-400 focus:outline-none sm:text-sm"
+          placeholder="Type bols separated by spaces (supports tirakita, dhati, kit-tak, dhumakit)…" />
+        <button id="applyBolStringBtn" class="rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/25 transition">
+          Load Bols into Grid
+        </button>
+      </div>
+
+      <!-- Vibhaag Legend -->
+      <div class="mb-3 flex flex-wrap items-center gap-4 text-[11px] text-slate-400">
+        <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span> Sam (X)</span>
+        <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span> Taali (2, 3…)</span>
+        <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-slate-500"></span> Khali (0)</span>
+        <span class="ml-auto hidden sm:inline">Selected Slot: <strong id="selectedSlotLabel" class="mono text-sky-300">Matra 1</strong></span>
+      </div>
+
+      <!-- Matra Grid Container -->
+      <div id="matraGrid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-8"></div>
+    </section>
+
+    <!-- Interactive Tabla Bol Keyboard -->
+    <section class="rounded-2xl border border-slate-800/90 bg-[#10141d] p-4 shadow-xl sm:p-5">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold text-white sm:text-base">Interactive Tabla Bol Keyboard</h2>
+          <p class="text-xs text-slate-400">
+            <span id="keyboardModeHint" class="text-amber-300 font-medium">Enter &amp; Audition mode</span>: tapping a bol plays it and writes into the selected matra slot.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="modeWriteBtn" class="rounded-lg border border-amber-500/50 bg-amber-500/20 px-3 py-1.5 text-xs font-medium text-amber-200">Write + Play</button>
+          <button id="modeAuditionBtn" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800">Audition Only</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <!-- Open / Resonant Bols -->
+        <div class="rounded-xl border border-slate-800/80 bg-[#0b0e14] p-3.5">
+          <div class="mb-2.5 flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-300">Open / Resonant</span>
+            <span class="text-[11px] text-slate-500">Bayan + Dayan</span>
+          </div>
+          <div id="openKeysContainer" class="grid grid-cols-2 gap-2 sm:grid-cols-3"></div>
+        </div>
+
+        <!-- Finger / Kayda Strokes -->
+        <div class="rounded-xl border border-slate-800/80 bg-[#0b0e14] p-3.5">
+          <div class="mb-2.5 flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sky-300">Finger / Kayda</span>
+            <span class="text-[11px] text-slate-500">13-Asset Core</span>
+          </div>
+          <div id="fingerKeysContainer" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+        </div>
+
+        <!-- Compound Sub-Beat Presets -->
+        <div class="rounded-xl border border-slate-800/80 bg-[#0b0e14] p-3.5">
+          <div class="mb-2.5 flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Sub-Beat Compounds</span>
+            <span class="text-[11px] text-slate-500">Multi-stroke</span>
+          </div>
+          <div id="compoundKeysContainer" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Asset / Manifest Loader Modal -->
+  <div id="assetsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-700 bg-[#10141d] p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-semibold text-white">Tabla-v1 Asset &amp; Manifest Loader</h3>
+          <p class="text-xs text-slate-400">Upload local MP3/WAV files or paste a `manifest.json` mapping. Synthesized fallback stays active for any missing stroke.</p>
+        </div>
+        <button id="closeAssetsModal" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800">Close</button>
+      </div>
+
+      <div class="mt-4 space-y-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="cursor-pointer rounded-lg border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/25">
+            Upload Audio Files (MP3 / WAV)
+            <input id="audioFilesInput" type="file" accept="audio/*" multiple class="hidden" />
+          </label>
+          <button id="applyManifestBtn" class="rounded-lg border border-sky-500/40 bg-sky-500/15 px-3.5 py-2 text-xs font-semibold text-sky-300 hover:bg-sky-500/25">
+            Load URLs from Manifest
+          </button>
+          <button id="clearCustomAudioBtn" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800">
+            Reset to Synth Fallback
+          </button>
+        </div>
+
+        <div>
+          <label for="manifestTextarea" class="block text-xs font-medium text-slate-400">manifest.json</label>
+          <textarea id="manifestTextarea" rows="7" class="mono mt-1.5 w-full rounded-xl border border-slate-800 bg-[#090b10] p-3 text-xs text-slate-200 focus:border-amber-400 focus:outline-none"></textarea>
+        </div>
+
+        <div id="assetStatusGrid" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tihaai Math Helper Modal -->
+  <div id="tihaaiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-700 bg-[#10141d] p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-semibold text-white">Tihaai Sam-Landing Checker</h3>
+          <p class="text-xs text-slate-400">Verify <span class="mono">3 × N + 2 × G</span> against your taal matras for clean *sam* arrival.</p>
+        </div>
+        <button id="closeTihaaiModal" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-800">Close</button>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400">Palla Bols (N)</label>
+            <input id="tihaaiN" type="number" min="1" value="5" class="mono mt-1 w-full rounded-lg border border-slate-700 bg-[#0b0e14] px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400">Gap Matras (G)</label>
+            <input id="tihaaiG" type="number" min="0" step="0.5" value="0" class="mono mt-1 w-full rounded-lg border border-slate-700 bg-[#0b0e14] px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400">Taal Matras (M)</label>
+            <input id="tihaaiM" type="number" min="1" value="16" class="mono mt-1 w-full rounded-lg border border-slate-700 bg-[#0b0e14] px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div id="tihaaiResultBox" class="rounded-xl border border-slate-800 bg-[#0b0e14] p-3.5 text-xs text-slate-300"></div>
+        <button id="insertTihaaiBtn" class="w-full rounded-xl bg-amber-500 py-2.5 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition">
+          Append Sample Tihaai Bols to Grid
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Constants, Taal Definitions, 13-Asset Manifest & Bol Layer Recipes
+    // =========================================================================
+    const ASSET_KEYS = [
+      "te", "na", "tin", "tu", "re", "ti", "ra",
+      "de", "ke", "opnge", "fngke", "din", "kre"
+    ];
+
+    const DEFAULT_MANIFEST = {
+      te: "./assets/tabla-v1/te.mp3",
+      na: "./assets/tabla-v1/na.mp3",
+      tin: "./assets/tabla-v1/tin.mp3",
+      tu: "./assets/tabla-v1/tu.mp3",
+      re: "./assets/tabla-v1/re.mp3",
+      ti: "./assets/tabla-v1/ti.mp3",
+      ra: "./assets/tabla-v1/ra.mp3",
+      de: "./assets/tabla-v1/de.mp3",
+      ke: "./assets/tabla-v1/ke.mp3",
+      opnge: "./assets/tabla-v1/opnge.mp3",
+      fngke: "./assets/tabla-v1/fngke.mp3",
+      din: "./assets/tabla-v1/din.mp3",
+      kre: "./assets/tabla-v1/kre.mp3"
+    };
+
+    const TAALS = [
+      { id: "teentaal", name: "Teentaal (त्रिताल)", matras: 16, vibhaags: [4, 4, 4, 4], accents: ["sam", "n", "n", "n", "taali", "n", "n", "n", "khali", "n", "n", "n", "taali", "n", "n", "n"] },
+      { id: "jhaptal",  name: "Jhaptal (झपताल)",  matras: 10, vibhaags: [2, 3, 2, 3], accents: ["sam", "n", "taali", "n", "n", "khali", "n", "taali", "n", "n"] },
+      { id: "ektaal",   name: "Ektaal (एकताल)",   matras: 12, vibhaags: [2, 2, 2, 2, 2, 2], accents: ["sam", "n", "khali", "n", "taali", "n", "khali", "n", "taali", "n", "taali", "n"] },
+      { id: "rupak",    name: "Rupak (रूपक)",     matras: 7,  vibhaags: [3, 2, 2], accents: ["khali", "n", "n", "taali", "n", "taali", "n"] },
+      { id: "dadra",    name: "Dadra (दादरा)",     matras: 6,  vibhaags: [3, 3], accents: ["sam", "n", "n", "khali", "n", "n"] },
+      { id: "keherwa",  name: "Keherwa (कहरवा)",  matras: 8,  vibhaags: [4, 4], accents: ["sam", "n", "n", "n", "khali", "n", "n", "n"] },
+      { id: "tilwada",  name: "Tilwada (तिलवाड़ा)", matras: 16, vibhaags: [4, 4, 4, 4], accents: ["sam", "n", "n", "n", "taali", "n", "n", "n", "khali", "n", "n", "n", "taali", "n", "n", "n"] },
+      { id: "chautaal", name: "Chautaal (चौताल)", matras: 12, vibhaags: [2, 2, 2, 2, 2, 2], accents: ["sam", "n", "khali", "n", "taali", "n", "khali", "n", "taali", "n", "khali", "n"] },
+      { id: "custom",   name: "Custom Matras",     matras: 16, vibhaags: [4, 4, 4, 4], accents: [] }
+    ];
+
+    const BOL_RECIPES = {
+      // Open / resonant
+      dha:   [{ key: "na", gain: 0.9 }, { key: "opnge", gain: 0.95 }],
+      dhin:  [{ key: "din", gain: 0.95 }, { key: "opnge", gain: 0.9 }],
+      ge:    [{ key: "opnge", gain: 1.0 }],
+      ghe:   [{ key: "opnge", gain: 1.05, detune: -40 }],
+      tu:    [{ key: "tu", gain: 1.0 }],
+      tin:   [{ key: "tin", gain: 1.0 }],
+      ta:    [{ key: "na", gain: 1.0 }],
+      na:    [{ key: "na", gain: 1.0 }],
+      // Finger / kayda strokes
+      ti:    [{ key: "ti", gain: 0.95 }],
+      te:    [{ key: "te", gain: 0.95 }],
+      re:    [{ key: "re", gain: 0.95 }],
+      ra:    [{ key: "ra", gain: 0.95 }],
+      ke:    [{ key: "ke", gain: 0.95 }],
+      fngke: [{ key: "fngke", gain: 0.95 }],
+      de:    [{ key: "de", gain: 0.95 }],
+      kre:   [{ key: "kre", gain: 1.0 }]
+    };
+
+    const COMPOUND_SUBDIVISIONS = {
+      tirakita: ["ti", "ra", "ke", "te"],
+      tira: ["ti", "ra"],
+      kita: ["ke", "te"],
+      dhati:    ["dha", "ti"],
+      "kitatake": ["ke", "te", "ti", "ke"],
+      dhumakit: ["dhin", "ke", "te"]
+    };
+
+    const KEYBOARD_GROUPS = {
+      open: [
+        { bol: "dha",  shortcut: "Q", label: "Dha" },
+        { bol: "dhin", shortcut: "W", label: "Dhin" },
+        { bol: "ge",   shortcut: "E", label: "Ge" },
+        { bol: "ghe",  shortcut: "R", label: "Ghe" },
+        { bol: "tu",   shortcut: "T", label: "Tu" },
+        { bol: "tin",  shortcut: "Y", label: "Tin" },
+        { bol: "ta",   shortcut: "U", label: "Ta" },
+        { bol: "na",   shortcut: "I", label: "Na" }
+      ],
+      finger: [
+        { bol: "ti",    shortcut: "A", label: "Ti" },
+        { bol: "te",    shortcut: "S", label: "Te" },
+        { bol: "re",    shortcut: "D", label: "Re" },
+        { bol: "ra",    shortcut: "F", label: "Ra" },
+        { bol: "ke",    shortcut: "G", label: "Ke" },
+        { bol: "fngke", shortcut: "H", label: "FngKe" },
+        { bol: "de",    shortcut: "J", label: "De" },
+        { bol: "kre",   shortcut: "K", label: "Kre" }
+      ],
+      compound: [
+        { bol: "tirakita", shortcut: "1", label: "Tirakita", sub: ["ti", "ra", "ke", "te"] },
+        { bol: "tira", shortcut: "2", label: "Tira", sub: ["ti", "ra"] },
+        { bol: "kita", shortcut: "3", label: "Kita", sub: ["ke", "te"] },
+        { bol: "dhati",    shortcut: "4", label: "Dhati",    sub: ["dha", "ti"] },
+        { bol: "kitatake",  shortcut: "5", label: "KiTeTaKa",  sub: ["ke", "te", "ti", "ke"] },
+        { bol: "dhumakit", shortcut: "6", label: "Dhumakit", sub: ["dhin", "ke", "te"] }
+      ]
+    };
+
+    const PRESETS = {
+      "kayda-tite": {
+        name: "Dha Dha Ti Te | Dha Dha Tin Na",
+        taalId: "teentaal",
+        bpm: 80,
+        slots: [
+          { bol: "dha", sub: [] }, { bol: "dha", sub: [] }, { bol: "ti", sub: [] }, { bol: "te", sub: [] },
+          { bol: "dha", sub: [] }, { bol: "dha", sub: [] }, { bol: "tin", sub: [] }, { bol: "na", sub: [] },
+          { bol: "ta",  sub: [] }, { bol: "ta",  sub: [] }, { bol: "ti", sub: [] }, { bol: "te", sub: [] },
+          { bol: "dha", sub: [] }, { bol: "dha", sub: [] }, { bol: "dhin", sub: [] }, { bol: "na", sub: [] }
+        ]
+      },
+      "kayda-tirakita": {
+        name: "Tirakita Kayda (2 Lines)",
+        taalId: "custom",
+        customMatras: 14,
+        bpm: 72,
+        slots: [
+          { bol: "dha", sub: [] }, { bol: "dha", sub: [] }, { bol: "tirakita", sub: ["ti", "ra", "ke", "te"] },
+          { bol: "dha", sub: [] }, { bol: "dha", sub: [] }, { bol: "tin", sub: [] }, { bol: "na", sub: [] },
+          { bol: "ta",  sub: [] }, { bol: "ta",  sub: [] }, { bol: "tirakita", sub: ["ti", "ra", "ke", "te"] },
+          { bol: "dha", sub: [] }, { bol: "dha", sub: [] }, { bol: "dhin", sub: [] }, { bol: "na", sub: [] }
+        ]
+      },
+      "teentaal-theka": {
+        name: "Teentaal Theka (16)",
+        taalId: "teentaal",
+        bpm: 84,
+        slots: [
+          { bol: "dha", sub: [] }, { bol: "dhin", sub: [] }, { bol: "dhin", sub: [] }, { bol: "dha", sub: [] },
+          { bol: "dha", sub: [] }, { bol: "dhin", sub: [] }, { bol: "dhin", sub: [] }, { bol: "dha", sub: [] },
+          { bol: "dha", sub: [] }, { bol: "tin",  sub: [] }, { bol: "tin",  sub: [] }, { bol: "ta",  sub: [] },
+          { bol: "ta",  sub: [] }, { bol: "dhin", sub: [] }, { bol: "dhin", sub: [] }, { bol: "dha", sub: [] }
+        ]
+      }
+    };
+
+    const STORAGE_KEY_SIMS = "tabla_kayda_sims_v1";
+    const STORAGE_KEY_MANIFEST = "tabla_kayda_manifest_v1";
+
+    // =========================================================================
+    // 2. Application State
+    // =========================================================================
+    const state = {
+      name: "Dha Dha Ti Te | Dha Dha Tin Na",
+      taalId: "teentaal",
+      customMatras: 16,
+      bpm: 80,
+      layMode: "1",
+      cyclesPerLay: 2,
+      surCents: 0,
+      selectedSlot: 0,
+      writeMode: true,
+      slots: structuredClone(PRESETS["kayda-tite"].slots),
+      manifest: { ...DEFAULT_MANIFEST },
+      customBuffers: new Map(), // key -> AudioBuffer
+      isPlaying: false
+    };
+
+    // =========================================================================
+    // 3. Web Audio Engine (Layered Buffers + Synthesized Tabla Fallback)
+    // =========================================================================
+    class TablaAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.compressor = null;
+        this.timerId = null;
+        this.nextNoteTime = 0;
+        this.stepCounter = 0;
+        this.layQueue = [];
+        this.layQueueIdx = 0;
+        this.avartanInCurrentLay = 0;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.compressor = this.ctx.createDynamicsCompressor();
+          this.compressor.threshold.value = -14;
+          this.compressor.knee.value = 18;
+          this.compressor.ratio.value = 4;
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.92;
+          this.compressor.connect(this.masterGain);
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      async decodeFileToAsset(key, file) {
+        this.ensureContext();
+        const arr = await file.arrayBuffer();
+        const buf = await this.ctx.decodeAudioData(arr);
+        state.customBuffers.set(key, buf);
+        updateAssetBadge();
+      }
+
+      async loadManifestUrls(manifestObj) {
+        this.ensureContext();
+        let loaded = 0;
+        await Promise.all(
+          Object.entries(manifestObj).map(async ([key, url]) => {
+            if (!ASSET_KEYS.includes(key) || !url) return;
+            try {
+              const res = await fetch(url);
+              if (!res.ok) return;
+              const arr = await res.arrayBuffer();
+              const buf = await this.ctx.decodeAudioData(arr);
+              state.customBuffers.set(key, buf);
+              loaded++;
+            } catch {
+              // Silent fallback to synthesized tabla stroke
+            }
+          })
+        );
+        updateAssetBadge();
+        return loaded;
+      }
+
+      synthStroke(key, when, gainVal, detuneCents) {
+        const ctx = this.ctx;
+        const rate = Math.pow(2, detuneCents / 1200);
+        const g = ctx.createGain();
+        g.connect(this.compressor);
+
+        const isBayan = key === "opnge" || key === "din";
+        const isResonant = key === "na" || key === "tin" || key === "tu";
+
+        if (isBayan) {
+          // Resonant bayan pitch-bend membrane
+          const osc = ctx.createOscillator();
+          osc.type = "sine";
+          const startFreq = (key === "din" ? 112 : 96) * rate;
+          const endFreq = (key === "din" ? 82 : 64) * rate;
+          osc.frequency.setValueAtTime(startFreq, when);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(36, endFreq), when + 0.34);
+
+          g.gain.setValueAtTime(0.001, when);
+          g.gain.linearRampToValueAtTime(0.52 * gainVal, when + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.001, when + 0.46);
+
+          osc.connect(g);
+          osc.start(when);
+          osc.stop(when + 0.48);
+        } else if (isResonant) {
+          // Dayan syahi / kinar harmonic
+          const osc = ctx.createOscillator();
+          osc.type = "triangle";
+          const baseFreq = (key === "tin" ? 310 : key === "tu" ? 275 : 292) * rate;
+          osc.frequency.setValueAtTime(baseFreq * 1.04, when);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq, when + 0.04);
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.value = baseFreq * 2.2;
+          filter.Q.value = 3.2;
+
+          g.gain.setValueAtTime(0.001, when);
+          g.gain.linearRampToValueAtTime(0.42 * gainVal, when + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.001, when + 0.26);
+
+          osc.connect(filter);
+          filter.connect(g);
+          osc.start(when);
+          osc.stop(when + 0.28);
+        } else {
+          // Crisp finger / kayda transient (ti, te, re, ra, ke, fngke, de, kre)
+          const len = Math.floor(ctx.sampleRate * 0.09);
+          const noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = noiseBuf;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          const freqMap = { ti: 2200, te: 1850, re: 1550, ra: 1400, ke: 620, fngke: 880, de: 1100, kre: 1950 };
+          filter.frequency.value = (freqMap[key] || 1400) * rate;
+          filter.Q.value = 1.6;
+
+          g.gain.setValueAtTime(0.55 * gainVal, when);
+          g.gain.exponentialRampToValueAtTime(0.001, when + 0.085);
+
+          src.connect(filter);
+          filter.connect(g);
+          src.start(when);
+        }
+      }
+
+      triggerAssetKey(key, when, gainVal = 1, detuneExtra = 0) {
+        this.ensureContext();
+        const totalDetune = state.surCents + detuneExtra;
+        const customBuf = state.customBuffers.get(key);
+        if (customBuf) {
+          const src = this.ctx.createBufferSource();
+          src.buffer = customBuf;
+          if (src.detune) src.detune.value = totalDetune;
+          const gainNode = this.ctx.createGain();
+          gainNode.gain.value = Math.min(1.4, gainVal);
+          src.connect(gainNode);
+          gainNode.connect(this.compressor);
+          src.start(when);
+        } else {
+          this.synthStroke(key, when, gainVal, totalDetune);
+        }
+      }
+
+      triggerBol(bol, accent = "normal", when = null) {
+        this.ensureContext();
+        const t = when ?? this.ctx.currentTime;
+        const accentMult = accent === "sam" ? 1.18 : accent === "taali" ? 1.0 : accent === "khali" ? 0.65 : 0.88;
+        const lower = (bol || "na").toLowerCase().trim();
+
+        if (COMPOUND_SUBDIVISIONS[lower]) {
+          const subs = COMPOUND_SUBDIVISIONS[lower];
+          const stepSec = Math.min(0.11, (60 / state.bpm) / (subs.length * 1.5));
+          subs.forEach((s, idx) => this.triggerBol(s, idx === 0 ? accent : "normal", t + idx * stepSec));
+          return;
+        }
+
+        const layers = BOL_RECIPES[lower] || [{ key: "na", gain: 0.8 }];
+        layers.forEach((layer) => {
+          this.triggerAssetKey(layer.key, t, accentMult * (layer.gain ?? 1), layer.detune ?? 0);
+        });
+      }
+
+      buildLayQueue() {
+        if (state.layMode === "auto-1-2") return [1, 2];
+        if (state.layMode === "auto-1-2-4") return [1, 2, 4];
+        return [Number(state.layMode) || 1];
+      }
+
+      start() {
+        if (state.isPlaying) return;
+        this.ensureContext();
+        state.isPlaying = true;
+        this.layQueue = this.buildLayQueue();
+        this.layQueueIdx = 0;
+        this.stepCounter = 0;
+        this.avartanInCurrentLay = 0;
+        this.nextNoteTime = this.ctx.currentTime + 0.05;
+
+        document.getElementById("playBtnLabel").textContent = "Playing";
+        const lookaheadMs = 25;
+        const scheduleAheadSec = 0.12;
+
+        const scheduler = () => {
+          if (!state.isPlaying) return;
+          const currentLay = this.layQueue[this.layQueueIdx] || 1;
+          const slotCount = state.slots.length;
+          const slotDuration = (60 / state.bpm) / currentLay;
+
+          while (this.nextNoteTime < this.ctx.currentTime + scheduleAheadSec) {
+            const slotIdx = this.stepCounter % slotCount;
+            if (this.stepCounter > 0 && slotIdx === 0) {
+              this.avartanInCurrentLay++;
+              if (this.avartanInCurrentLay >= state.cyclesPerLay && this.layQueueIdx < this.layQueue.length - 1) {
+                this.layQueueIdx++;
+                this.avartanInCurrentLay = 0;
+              }
+            }
+
+            const activeLay = this.layQueue[this.layQueueIdx] || 1;
+            const slot = state.slots[slotIdx];
+            const accent = getAccentForSlot(slotIdx, slotCount);
+            const scheduledAt = this.nextNoteTime;
+
+            if (slot.sub && slot.sub.length > 0) {
+              const subDur = slotDuration / slot.sub.length;
+              slot.sub.forEach((subBol, i) => {
+                this.triggerBol(subBol, i === 0 ? accent : "normal", scheduledAt + i * subDur);
+              });
+            } else if (slot.bol) {
+              this.triggerBol(slot.bol, accent, scheduledAt);
+            }
+
+            const totalAvartan = this.layQueueIdx * state.cyclesPerLay + this.avartanInCurrentLay + 1;
+            const delayMs = Math.max(0, (scheduledAt - this.ctx.currentTime) * 1000);
+            window.setTimeout(() => {
+              if (!state.isPlaying) return;
+              highlightSlot(slotIdx);
+              document.getElementById("avartanReadout").textContent = String(totalAvartan);
+              document.getElementById("matraReadout").textContent = String(slotIdx + 1);
+              document.getElementById("layReadout").textContent = `${activeLay}x`;
+            }, delayMs);
+
+            this.nextNoteTime += slotDuration;
+            this.stepCounter++;
+          }
+
+          this.timerId = window.setTimeout(scheduler, lookaheadMs);
+        };
+
+        scheduler();
+      }
+
+      stop() {
+        state.isPlaying = false;
+        if (this.timerId !== null) {
+          clearTimeout(this.timerId);
+          this.timerId = null;
+        }
+        document.getElementById("playBtnLabel").textContent = "Play";
+        document.querySelectorAll(".matra-slot").forEach((el) => el.classList.remove("is-active"));
+      }
+    }
+
+    const audioEngine = new TablaAudioEngine();
+
+    // =========================================================================
+    // 4. Taal, Grid & Keyboard Rendering
+    // =========================================================================
+    function currentTaal() {
+      return TAALS.find((t) => t.id === state.taalId) || TAALS[0];
+    }
+
+    function getAccentForSlot(idx, total) {
+      const taal = currentTaal();
+      if (taal.id !== "custom" && taal.accents[idx]) {
+        return taal.accents[idx] === "n" ? "normal" : taal.accents[idx];
+      }
+      if (idx === 0) return "sam";
+      if (idx % 4 === 0) return "taali";
+      return "normal";
+    }
+
+    function resizeSlotsToCount(targetCount) {
+      const clamped = Math.max(1, Math.min(32, targetCount));
+      while (state.slots.length < clamped) {
+        state.slots.push({ bol: "na", sub: [] });
+      }
+      if (state.slots.length > clamped) {
+        state.slots.length = clamped;
+      }
+      if (state.selectedSlot >= state.slots.length) {
+        state.selectedSlot = state.slots.length - 1;
+      }
+    }
+
+    function renderTaalSelect() {
+      const sel = document.getElementById("taalSelect");
+      sel.innerHTML = TAALS.map((t) => `<option value="${t.id}">${t.name}</option>`).join("");
+      sel.value = state.taalId;
+      document.getElementById("customMatraWrap").classList.toggle("hidden", state.taalId !== "custom");
+      document.getElementById("customMatraInput").value = state.customMatras;
+    }
+
+    function renderMatraGrid() {
+      const grid = document.getElementById("matraGrid");
+      const taal = currentTaal();
+      const vibhaags = taal.id === "custom" ? [state.slots.length] : taal.vibhaags;
+
+      // Compute vibhaag boundary indices
+      const boundaries = new Set([0]);
+      let acc = 0;
+      vibhaags.forEach((v) => {
+        acc += v;
+        boundaries.add(acc);
+      });
+
+      grid.innerHTML = state.slots
+        .map((slot, idx) => {
+          const accent = getAccentForSlot(idx, state.slots.length);
+          const accentBadge =
+            accent === "sam"
+              ? '<span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">SAM</span>'
+              : accent === "taali"
+              ? '<span class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">TAALI</span>'
+              : accent === "khali"
+              ? '<span class="rounded bg-slate-700/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">KHALI</span>'
+              : "";
+
+          const isBoundary = boundaries.has(idx) && idx > 0;
+          const isSelected = idx === state.selectedSlot;
+          const subCount = slot.sub && slot.sub.length ? slot.sub.length : 1;
+
+          return `
+            <div data-slot-idx="${idx}"
+              class="matra-slot cursor-pointer rounded-xl border ${isBoundary ? "border-l-2 border-l-amber-400/70 border-slate-700" : "border-slate-800"} bg-[#0b0e14] p-2.5 transition ${isSelected ? "is-selected" : ""}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="mono text-[11px] text-slate-400">M${idx + 1}</span>
+                ${accentBadge}
+              </div>
+              <input data-slot-input="${idx}" type="text" value="${slot.bol || ""}"
+                class="mono mt-1.5 w-full rounded-lg border border-slate-800 bg-slate-950/90 px-2 py-1 text-sm font-semibold text-amber-200 focus:border-amber-400 focus:outline-none"
+                placeholder="bol" />
+              <div class="mt-1.5 flex items-center justify-between gap-1">
+                <select data-slot-sub="${idx}" class="w-full rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 text-[10px] text-slate-300 focus:border-sky-400 focus:outline-none">
+                  <option value="1" ${subCount === 1 ? "selected" : ""}>1x</option>
+                  <option value="2" ${subCount === 2 ? "selected" : ""}>2x (Dhati)</option>
+                  <option value="4" ${subCount === 4 ? "selected" : ""}>4x (Tirakita)</option>
+                </select>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      document.getElementById("selectedSlotLabel").textContent = `Matra ${state.selectedSlot + 1}`;
+    }
+
+    function highlightSlot(idx) {
+      document.querySelectorAll(".matra-slot").forEach((el) => {
+        el.classList.toggle("is-active", Number(el.dataset.slotIdx) === idx);
+      });
+    }
+
+    function renderKeyboard() {
+      const renderGroup = (items, containerId, accentClass) => {
+        const el = document.getElementById(containerId);
+        el.innerHTML = items
+          .map(
+            (k) => `
+              <button type="button" data-bol-key="${k.bol}"
+                class="bol-key flex flex-col items-start justify-between rounded-xl border border-slate-800 bg-[#111622] p-2.5 text-left hover:border-slate-600">
+                <div class="flex w-full items-center justify-between">
+                  <span class="text-sm font-semibold text-white">${k.label}</span>
+                  <span class="mono rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[10px] ${accentClass}">${k.shortcut}</span>
+                </div>
+                <span class="mono mt-1 text-[10px] text-slate-400">${k.sub ? k.sub.join("·") : k.bol}</span>
+              </button>
+            `
+          )
+          .join("");
+      };
+
+      renderGroup(KEYBOARD_GROUPS.open, "openKeysContainer", "text-amber-300");
+      renderGroup(KEYBOARD_GROUPS.finger, "fingerKeysContainer", "text-sky-300");
+      renderGroup(KEYBOARD_GROUPS.compound, "compoundKeysContainer", "text-emerald-300");
+    }
+
+    function pulseKeyButton(bol) {
+      const btn = document.querySelector(`[data-bol-key="${bol}"]`);
+      if (!btn) return;
+      btn.classList.add("is-hit");
+      window.setTimeout(() => btn.classList.remove("is-hit"), 150);
+    }
+
+    function handleBolInput(bol) {
+      const lower = bol.toLowerCase();
+      audioEngine.triggerBol(lower, getAccentForSlot(state.selectedSlot, state.slots.length));
+      pulseKeyButton(lower);
+
+      if (state.writeMode) {
+        const sub = COMPOUND_SUBDIVISIONS[lower] ? [...COMPOUND_SUBDIVISIONS[lower]] : [];
+        state.slots[state.selectedSlot] = { bol: lower, sub };
+        state.selectedSlot = (state.selectedSlot + 1) % state.slots.length;
+        syncBolStringInput();
+        renderMatraGrid();
+      }
+    }
+
+    function syncBolStringInput() {
+      document.getElementById("bolStringInput").value = state.slots.map((s) => s.bol).join(" ");
+    }
+
+    // =========================================================================
+    // 5. Save / Load / JSON / Python Export
+    // =========================================================================
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastMessage").textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(banner._t);
+      banner._t = setTimeout(() => banner.classList.add("hidden"), 2400);
+    }
+
+    function getSavedSimulations() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_SIMS) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function refreshSavedSelect() {
+      const sims = getSavedSimulations();
+      const sel = document.getElementById("savedSimulationsSelect");
+      const names = Object.keys(sims);
+      sel.innerHTML = `<option value="">Saved Simulations (${names.length})…</option>` +
+        names.map((n) => `<option value="${encodeURIComponent(n)}">${n}</option>`).join("");
+    }
+
+    function buildPayload() {
+      return {
+        name: document.getElementById("simNameInput").value.trim() || state.name,
+        taalId: state.taalId,
+        customMatras: state.customMatras,
+        bpm: state.bpm,
+        layMode: state.layMode,
+        cyclesPerLay: state.cyclesPerLay,
+        surCents: state.surCents,
+        slots: state.slots
+      };
+    }
+
+    function applyPayload(data) {
+      if (!data || !Array.isArray(data.slots)) return;
+      state.name = data.name || "Imported Kayda";
+      state.taalId = data.taalId || "custom";
+      state.customMatras = Number(data.customMatras) || data.slots.length;
+      state.bpm = Number(data.bpm) || 80;
+      state.layMode = String(data.layMode || "1");
+      state.cyclesPerLay = Number(data.cyclesPerLay) || 2;
+      state.surCents = Number(data.surCents) || 0;
+      state.slots = data.slots.map((s) => ({
+        bol: String(s.bol || "na"),
+        sub: Array.isArray(s.sub) ? s.sub : []
+      }));
+      state.selectedSlot = 0;
+
+      document.getElementById("simNameInput").value = state.name;
+      document.getElementById("bpmSlider").value = state.bpm;
+      document.getElementById("bpmValue").textContent = state.bpm;
+      document.getElementById("layModeSelect").value = state.layMode;
+      document.getElementById("cyclesInput").value = state.cyclesPerLay;
+      document.getElementById("surSlider").value = state.surCents;
+      document.getElementById("surValue").textContent = state.surCents;
+
+      renderTaalSelect();
+      syncBolStringInput();
+      renderMatraGrid();
+    }
+
+    function downloadFile(filename, content, mime = "text/plain") {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function generatePythonExport(payload) {
+      const rows = payload.slots
+        .map((s, i) => {
+          const subStr = s.sub && s.sub.length ? `, subdivisions=${JSON.stringify(s.sub)}` : "";
+          return `    BeatStep(matra=${i + 1}, bol=${JSON.stringify(s.bol)}, accent="normal"${subStr}),`;
+        })
+        .join("\n");
+
+      return `# Exported from Tabla Kayda Keyboard & Practice Simulator
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class BeatStep:
+    matra: int
+    bol: str
+    accent: str = "normal"
+    subdivisions: tuple[str, ...] | None = None
+
+KAYDA_NAME = ${JSON.stringify(payload.name)}
+BPM = ${payload.bpm}
+LAY_MODE = ${JSON.stringify(payload.layMode)}
+CYCLES_PER_LAY = ${payload.cyclesPerLay}
+
+KAYDA_SLOTS: list[BeatStep] = [
+${rows}
+]
+`;
+    }
+
+    // =========================================================================
+    // 6. Asset Loader UI & Tihaai Helper
+    // =========================================================================
+    function updateAssetBadge() {
+      const count = state.customBuffers.size;
+      document.getElementById("loadedCount").textContent = String(count);
+      const dot = document.getElementById("audioDot");
+      const text = document.getElementById("audioStatusText");
+      if (count === 13) {
+        dot.className = "h-2 w-2 rounded-full bg-emerald-400";
+        text.textContent = "All 13 Assets Loaded";
+      } else if (count > 0) {
+        dot.className = "h-2 w-2 rounded-full bg-sky-400";
+        text.textContent = `${count}/13 Assets + Synth`;
+      } else {
+        dot.className = "h-2 w-2 rounded-full bg-amber-400";
+        text.textContent = "Synth + Layered Ready";
+      }
+      renderAssetStatusGrid();
+    }
+
+    function renderAssetStatusGrid() {
+      const grid = document.getElementById("assetStatusGrid");
+      grid.innerHTML = ASSET_KEYS.map((k) => {
+        const loaded = state.customBuffers.has(k);
+        return `
+          <div class="flex items-center justify-between rounded-lg border ${loaded ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200" : "border-slate-800 bg-[#0b0e14] text-slate-400"} px-2.5 py-1.5 text-xs">
+            <span class="mono font-medium">${k}</span>
+            <span>${loaded ? "WAV/MP3" : "Synth"}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateTihaaiCalc() {
+      const N = Math.max(1, Number(document.getElementById("tihaaiN").value) || 1);
+      const G = Math.max(0, Number(document.getElementById("tihaaiG").value) || 0);
+      const M = Math.max(1, Number(document.getElementById("tihaaiM").value) || 16);
+      const total = 3 * N + 2 * G;
+      const remainder = total % M;
+      const exact = remainder === 0;
+      document.getElementById("tihaaiResultBox").innerHTML = `
+        <div class="flex items-center justify-between">
+          <span>Total span (<span class="mono">3×${N} + 2×${G}</span>):</span>
+          <span class="mono font-semibold text-white">${total} matras</span>
+        </div>
+        <div class="mt-1.5 ${exact ? "text-emerald-300" : "text-amber-300"} font-medium">
+          ${exact ? `Exact Sam landing on ${M}-matra avartan (${total / M} cycle(s)).` : `Remainder ${remainder} matras — adjust N or G for exact Sam landing.`}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. Event Listeners
+    // =========================================================================
+    function bindEvents() {
+      document.getElementById("playBtn").addEventListener("click", () => audioEngine.start());
+      document.getElementById("stopBtn").addEventListener("click", () => audioEngine.stop());
+
+      document.getElementById("bpmSlider").addEventListener("input", (e) => {
+        state.bpm = Number(e.target.value);
+        document.getElementById("bpmValue").textContent = String(state.bpm);
+      });
+
+      document.getElementById("surSlider").addEventListener("input", (e) => {
+        state.surCents = Number(e.target.value);
+        document.getElementById("surValue").textContent = String(state.surCents);
+      });
+
+      document.getElementById("layModeSelect").addEventListener("change", (e) => {
+        state.layMode = e.target.value;
+      });
+
+      document.getElementById("cyclesInput").addEventListener("change", (e) => {
+        state.cyclesPerLay = Math.max(1, Number(e.target.value) || 1);
+      });
+
+      document.getElementById("taalSelect").addEventListener("change", (e) => {
+        state.taalId = e.target.value;
+        const taal = currentTaal();
+        document.getElementById("customMatraWrap").classList.toggle("hidden", taal.id !== "custom");
+        if (taal.id !== "custom") {
+          resizeSlotsToCount(taal.matras);
+          syncBolStringInput();
+          renderMatraGrid();
+        }
+      });
+
+      document.getElementById("customMatraInput").addEventListener("change", (e) => {
+        state.customMatras = Math.max(3, Math.min(32, Number(e.target.value) || 16));
+        resizeSlotsToCount(state.customMatras);
+        syncBolStringInput();
+        renderMatraGrid();
+      });
+
+      document.getElementById("addSlotBtn").addEventListener("click", () => {
+        resizeSlotsToCount(state.slots.length + 1);
+        syncBolStringInput();
+        renderMatraGrid();
+      });
+
+      document.getElementById("removeSlotBtn").addEventListener("click", () => {
+        resizeSlotsToCount(state.slots.length - 1);
+        syncBolStringInput();
+        renderMatraGrid();
+      });
+
+      document.getElementById("clearGridBtn").addEventListener("click", () => {
+        state.slots = state.slots.map(() => ({ bol: "", sub: [] }));
+        syncBolStringInput();
+        renderMatraGrid();
+      });
+
+      document.getElementById("applyBolStringBtn").addEventListener("click", () => {
+        const tokens = document.getElementById("bolStringInput").value.trim().split(/\s+/).filter(Boolean);
+        if (!tokens.length) return;
+        state.slots = tokens.map((tok) => {
+          const lower = tok.toLowerCase();
+          return { bol: lower, sub: COMPOUND_SUBDIVISIONS[lower] ? [...COMPOUND_SUBDIVISIONS[lower]] : [] };
+        });
+        state.selectedSlot = 0;
+        renderMatraGrid();
+        showToast(`Loaded ${tokens.length} bols into grid`);
+      });
+
+      // Grid delegation
+      const grid = document.getElementById("matraGrid");
+      grid.addEventListener("click", (e) => {
+        const slotEl = e.target.closest("[data-slot-idx]");
+        if (!slotEl) return;
+        state.selectedSlot = Number(slotEl.dataset.slotIdx);
+        document.getElementById("selectedSlotLabel").textContent = `Matra ${state.selectedSlot + 1}`;
+        document.querySelectorAll(".matra-slot").forEach((el) => {
+          el.classList.toggle("is-selected", Number(el.dataset.slotIdx) === state.selectedSlot);
+        });
+      });
+
+      grid.addEventListener("input", (e) => {
+        const input = e.target.closest("[data-slot-input]");
+        if (!input) return;
+        const idx = Number(input.dataset.slotInput);
+        const lower = input.value.trim().toLowerCase();
+        state.slots[idx].bol = lower;
+        if (COMPOUND_SUBDIVISIONS[lower]) {
+          state.slots[idx].sub = [...COMPOUND_SUBDIVISIONS[lower]];
+        }
+        syncBolStringInput();
+      });
+
+      grid.addEventListener("change", (e) => {
+        const sel = e.target.closest("[data-slot-sub]");
+        if (!sel) return;
+        const idx = Number(sel.dataset.slotSub);
+        const count = Number(sel.value);
+        if (count === 1) state.slots[idx].sub = [];
+        else if (count === 2) state.slots[idx].sub = ["dha", "ti"];
+        else state.slots[idx].sub = ["ti", "ra", "ke", "te"];
+      });
+
+      // Keyboard buttons
+      document.addEventListener("click", (e) => {
+        const keyBtn = e.target.closest("[data-bol-key]");
+        if (keyBtn) {
+          handleBolInput(keyBtn.dataset.bolKey);
+        }
+      });
+
+      // Physical keyboard shortcuts
+      const shortcutMap = {};
+      Object.values(KEYBOARD_GROUPS).flat().forEach((k) => {
+        shortcutMap[k.shortcut.toLowerCase()] = k.bol;
+      });
+      window.addEventListener("keydown", (e) => {
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          state.isPlaying ? audioEngine.stop() : audioEngine.start();
+          return;
+        }
+        const bol = shortcutMap[e.key.toLowerCase()];
+        if (bol) {
+          e.preventDefault();
+          handleBolInput(bol);
+        }
+      });
+
+      // Mode toggles
+      document.getElementById("modeWriteBtn").addEventListener("click", () => {
+        state.writeMode = true;
+        document.getElementById("keyboardModeHint").textContent = "Write + Play mode";
+      });
+      document.getElementById("modeAuditionBtn").addEventListener("click", () => {
+        state.writeMode = false;
+        document.getElementById("keyboardModeHint").textContent = "Audition Only mode";
+      });
+
+      // Presets
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          applyPayload(p);
+          showToast(`Loaded preset: ${p.name}`);
+        });
+      });
+
+      // Save / Load / Export / Import
+      document.getElementById("saveSimBtn").addEventListener("click", () => {
+        const payload = buildPayload();
+        const sims = getSavedSimulations();
+        sims[payload.name] = payload;
+        localStorage.setItem(STORAGE_KEY_SIMS, JSON.stringify(sims));
+        refreshSavedSelect();
+        showToast(`Saved "${payload.name}"`);
+      });
+
+      document.getElementById("savedSimulationsSelect").addEventListener("change", (e) => {
+        if (!e.target.value) return;
+        const name = decodeURIComponent(e.target.value);
+        const sims = getSavedSimulations();
+        if (sims[name]) {
+          applyPayload(sims[name]);
+          showToast(`Loaded "${name}"`);
+        }
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const payload = buildPayload();
+        const slug = payload.name.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "kayda";
+        downloadFile(`${slug}.json`, JSON.stringify(payload, null, 2), "application/json");
+        showToast("Exported JSON");
+      });
+
+      document.getElementById("exportPyBtn").addEventListener("click", () => {
+        const payload = buildPayload();
+        const slug = payload.name.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "kayda";
+        downloadFile(`${slug}_kayda.py`, generatePythonExport(payload), "text/x-python");
+        showToast("Downloaded Python export");
+      });
+
+      document.getElementById("importJsonInput").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          applyPayload(parsed);
+          showToast(`Imported ${file.name}`);
+        } catch {
+          showToast("Invalid JSON file");
+        }
+        e.target.value = "";
+      });
+
+      // Asset Modal
+      const assetsModal = document.getElementById("assetsModal");
+      document.getElementById("openAssetsBtn").addEventListener("click", () => {
+        assetsModal.classList.remove("hidden");
+        assetsModal.classList.add("flex");
+      });
+      document.getElementById("closeAssetsModal").addEventListener("click", () => {
+        assetsModal.classList.add("hidden");
+        assetsModal.classList.remove("flex");
+      });
+
+      document.getElementById("audioFilesInput").addEventListener("change", async (e) => {
+        const files = Array.from(e.target.files || []);
+        let count = 0;
+        for (const f of files) {
+          const stem = f.name.replace(/\.[^.]+$/, "").toLowerCase();
+          if (ASSET_KEYS.includes(stem)) {
+            await audioEngine.decodeFileToAsset(stem, f);
+            count++;
+          }
+        }
+        showToast(`Loaded ${count} tabla-v1 sample(s)`);
+        e.target.value = "";
+      });
+
+      document.getElementById("applyManifestBtn").addEventListener("click", async () => {
+        try {
+          const obj = JSON.parse(document.getElementById("manifestTextarea").value);
+          state.manifest = obj;
+          localStorage.setItem(STORAGE_KEY_MANIFEST, JSON.stringify(obj));
+          const count = await audioEngine.loadManifestUrls(obj);
+          showToast(`Fetched ${count} audio asset(s) from manifest`);
+        } catch {
+          showToast("Invalid manifest JSON");
+        }
+      });
+
+      document.getElementById("clearCustomAudioBtn").addEventListener("click", () => {
+        state.customBuffers.clear();
+        updateAssetBadge();
+        showToast("Switched back to synthesized fallback");
+      });
+
+      // Tihaai Modal
+      const tihaaiModal = document.getElementById("tihaaiModal");
+      document.getElementById("openTihaaiBtn").addEventListener("click", () => {
+        document.getElementById("tihaaiM").value = String(state.slots.length);
+        updateTihaaiCalc();
+        tihaaiModal.classList.remove("hidden");
+        tihaaiModal.classList.add("flex");
+      });
+      document.getElementById("closeTihaaiModal").addEventListener("click", () => {
+        tihaaiModal.classList.add("hidden");
+        tihaaiModal.classList.remove("flex");
+      });
+      ["tihaaiN", "tihaaiG", "tihaaiM"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", updateTihaaiCalc);
+      });
+      document.getElementById("insertTihaaiBtn").addEventListener("click", () => {
+        const palla = ["dha", "dha", "ti", "te", "dha"];
+        for (let r = 0; r < 3; r++) {
+          palla.forEach((b) => state.slots.push({ bol: b, sub: [] }));
+        }
+        syncBolStringInput();
+        renderMatraGrid();
+        tihaaiModal.classList.add("hidden");
+        tihaaiModal.classList.remove("flex");
+        showToast("Appended 3× palla tihaai");
+      });
+    }
+
+    // =========================================================================
+    // 8. Initialization
+    // =========================================================================
+    (function init() {
+      const savedManifest = localStorage.getItem(STORAGE_KEY_MANIFEST);
+      if (savedManifest) {
+        try {
+          state.manifest = JSON.parse(savedManifest);
+        } catch {
+          state.manifest = { ...DEFAULT_MANIFEST };
+        }
+      }
+      document.getElementById("manifestTextarea").value = JSON.stringify(state.manifest, null, 2);
+      document.getElementById("simNameInput").value = state.name;
+
+      renderTaalSelect();
+      renderKeyboard();
+      renderMatraGrid();
+      refreshSavedSelect();
+      updateAssetBadge();
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>
