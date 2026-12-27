@@ -1,0 +1,14 @@
+.wrap { display: grid; gap: var(--space-3); margin-top: var(--space-6); }
+.text {
+  width: 100%;
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--font-base);
+  line-height: 1.5;
+  resize: vertical;
+  scroll-margin: calc(var(--bars-height, 0px) + 24px) 0 calc(var(--keyboard-height, 0px) + 24px);
+}
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.switch[aria-checked='true'] { border-color: var(--accent); color: var(--accent); }
+.issues { margin: 0; padding: 0; list-style: none; }
+.issues:empty { display: none; }
+.warning { font-size: var(--font-3xl); color: var(--text-muted); }

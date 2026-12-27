@@ -3,6 +3,7 @@ import { MAX_BPM, MIN_BPM, type LayMode } from '../domain/composition';
 import { usePlayhead } from '../hooks/usePlayhead';
 import { usePlayer } from '../store/player';
 import type { Playhead } from '../audio/engine';
+import { NumberField } from './NumberField';
 import styles from './TransportBar.module.css';
 
 const TEMPOS = [['Vilambit', 40], ['Madhya', 80], ['Drut', 160], ['Ati drut', 240]] as const;
@@ -14,26 +15,6 @@ const LAYS: [LayMode, string][] = [
   ['auto-1-2-4', '1x, 2x, then 4x'],
 ];
 const CONTROLS = 'input, textarea, select, button, a, [contenteditable], [role=dialog]';
-
-/** A number field that applies its value on Enter or when left, so typing is never interrupted. */
-export function NumberField({ label, value, min, max, onCommit, className = '' }: {
-  label: string; value: number; min: number; max: number; onCommit(n: number): void; className?: string;
-}) {
-  const [text, setText] = useState<string | null>(null);
-  const commit = () => {
-    if (text !== null && text.trim() !== '') onCommit(Number(text));
-    setText(null);
-  };
-  return (
-    <input
-      type="number" aria-label={label} className={`field ${styles.number} ${className}`} min={min} max={max}
-      value={text ?? value}
-      onChange={(e) => setText(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => e.key === 'Enter' && commit()}
-    />
-  );
-}
 
 export function TransportBar({ taalControl }: { taalControl?: ReactNode }) {
   const { settings: s, status, tablaOn, lehraOn, error, update, play, toggleVoice, stop } = usePlayer();

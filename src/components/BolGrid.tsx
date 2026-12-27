@@ -31,7 +31,7 @@ export const BolGrid = memo(function BolGrid({ section, taal, onCellClick, selec
       </>
     );
     return onCellClick && index < phrase.length
-      ? <button key={index} type="button" {...props} onClick={() => onCellClick(index)}>{content}</button>
+      ? <button key={index} type="button" aria-label={`Matra ${(index % taal.matras) + 1}, ${cell.strokes.map((x) => x ?? 'S').join(' ')}`} {...props} onClick={() => onCellClick(index)}>{content}</button>
       : <div key={index} {...props}>{content}</div>;
   };
 

@@ -27,11 +27,16 @@ export function useFollow(active: boolean) {
     const onPointer = (e: PointerEvent) => {
       if (e.clientX >= document.documentElement.clientWidth && document.documentElement.clientWidth > 0) pause(); // the scroll bar
     };
+    const onInput = (e: Event) => {
+      if (e.target instanceof HTMLTextAreaElement) pause();
+    };
+    window.addEventListener('input', onInput);
     window.addEventListener('wheel', pause, { passive: true });
     window.addEventListener('touchmove', pause, { passive: true });
     window.addEventListener('keydown', onKey);
     window.addEventListener('pointerdown', onPointer);
     return () => {
+      window.removeEventListener('input', onInput);
       window.removeEventListener('wheel', pause);
       window.removeEventListener('touchmove', pause);
       window.removeEventListener('keydown', onKey);

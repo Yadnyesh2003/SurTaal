@@ -46,3 +46,10 @@ it('does not pause while nothing plays, and follows again on the next start', ()
   rerender({ on: true });
   expect(result.current.following).toBe(true);
 });
+it('pauses while the user writes', () => {
+  const { result } = setup();
+  const area = document.body.appendChild(document.createElement('textarea'));
+  fireEvent.input(area, { target: { value: 'dha' } });
+  expect(result.current.following).toBe(false);
+  area.remove();
+});

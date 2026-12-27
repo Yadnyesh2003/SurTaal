@@ -4,6 +4,8 @@
   flex: var(--beats) 1 calc(var(--beats) * 60px);
   min-width: 0;
   padding: 0 var(--space-2);
+  display: grid;
+  grid-template-rows: auto 1fr;
   border-left: 2px solid var(--control-border);
   scroll-margin-top: calc(var(--bars-height, 0px) + 72px);
 }
