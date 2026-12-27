@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "default-teentaal-chakradhar",
+  "name": "Teentaal Chakradhar",
+  "type": "chakradhar",
+  "taalId": "teentaal",
+  "defaults": {
+    "bpm": 80,
+    "lay": "1",
+    "avartansPerLay": 2
+  },
+  "sections": [
+    {
+      "id": "chakradhar-1",
+      "kind": "chakradhar",
+      "title": "Chakradhar 1",
+      "notation": "",
+      "repeat": 3
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "default-jhaptal",
+  "name": "Jhaptal Theka",
+  "type": "theka",
+  "taalId": "jhaptal",
+  "defaults": {
+    "bpm": 80,
+    "lay": "1",
+    "avartansPerLay": 2
+  },
+  "sections": [
+    {
+      "id": "theka",
+      "kind": "theka",
+      "title": "Theka",
+      "notation": "| dhin na | dhin dhin na | tin na | dhin dhin na |"
+    }
+  ]
+}

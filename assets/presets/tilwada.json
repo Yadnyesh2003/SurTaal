@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "default-tilwada",
+  "name": "Tilwada Theka",
+  "type": "theka",
+  "taalId": "tilwada",
+  "defaults": {
+    "bpm": 80,
+    "lay": "1",
+    "avartansPerLay": 2
+  },
+  "sections": [
+    {
+      "id": "theka",
+      "kind": "theka",
+      "title": "Theka",
+      "notation": "| dha [ti ra ke te] dhin dhin | dha dha tin tin | ta [ti ra ke te] dhin dhin | dha dha dhin dhin |"
+    }
+  ]
+}

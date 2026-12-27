@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "default-teentaal-tirakita-kayda",
+  "name": "Teentaal Tirakita Kayda",
+  "type": "kayda",
+  "taalId": "teentaal",
+  "defaults": {
+    "bpm": 80,
+    "lay": "1",
+    "avartansPerLay": 2
+  },
+  "sections": [
+    {
+      "id": "mukh",
+      "kind": "mukh",
+      "title": "Mukh",
+      "notation": ""
+    },
+    {
+      "id": "dohra",
+      "kind": "dohra",
+      "title": "Dohra",
+      "notation": ""
+    },
+    {
+      "id": "palta-1",
+      "kind": "palta",
+      "title": "Palta 1",
+      "notation": ""
+    },
+    {
+      "id": "tihai-1",
+      "kind": "tihai",
+      "title": "Tihai 1",
+      "notation": ""
+    }
+  ]
+}

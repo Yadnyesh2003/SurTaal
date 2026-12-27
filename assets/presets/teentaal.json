@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "default-teentaal",
+  "name": "Teentaal Theka",
+  "type": "theka",
+  "taalId": "teentaal",
+  "defaults": {
+    "bpm": 80,
+    "lay": "1",
+    "avartansPerLay": 2
+  },
+  "sections": [
+    {
+      "id": "theka",
+      "kind": "theka",
+      "title": "Theka",
+      "notation": "| dha dhin dhin dha | dha dhin dhin dha | dha tin tin ta | ta dhin dhin dha |"
+    },
+    {
+      "id": "variation-1",
+      "kind": "variation",
+      "title": "Variation 1",
+      "notation": "| dha dhin dhin dha | dha dhin dhin dha | dha tin tin ta | [ti te] dhin dhin dha |\n| dha dhin dhin dha | dha dhin dhin dha | dha tin tin ta | [ti ra ke te] [dha ghe] [na dha] [ti ra ke te] |"
+    }
+  ]
+}

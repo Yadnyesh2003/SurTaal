@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "default-rupak",
+  "name": "Rupak Theka",
+  "type": "theka",
+  "taalId": "rupak",
+  "defaults": {
+    "bpm": 80,
+    "lay": "1",
+    "avartansPerLay": 2
+  },
+  "sections": [
+    {
+      "id": "theka",
+      "kind": "theka",
+      "title": "Theka",
+      "notation": "| tin tin na | dhin na | dhin na |"
+    }
+  ]
+}

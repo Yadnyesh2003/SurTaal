@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "default-chautaal",
+  "name": "Chautaal Theka",
+  "type": "theka",
+  "taalId": "chautaal",
+  "defaults": {
+    "bpm": 80,
+    "lay": "1",
+    "avartansPerLay": 2
+  },
+  "sections": [
+    {
+      "id": "theka",
+      "kind": "theka",
+      "title": "Theka",
+      "notation": "| dha dha | din ta | [ke te] dha | din ta | [ti te] [ke ta] | [ge de] [ge na] |"
+    }
+  ]
+}

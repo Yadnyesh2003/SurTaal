@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "default-ektaal",
+  "name": "Ektaal Theka",
+  "type": "theka",
+  "taalId": "ektaal",
+  "defaults": {
+    "bpm": 80,
+    "lay": "1",
+    "avartansPerLay": 2
+  },
+  "sections": [
+    {
+      "id": "theka",
+      "kind": "theka",
+      "title": "Theka",
+      "notation": "| dhin dhin | [dha ge] [ti ra ke te] | tu na | ke ta | [dha ge] [ti ra ke te] | dhin na |"
+    }
+  ]
+}
