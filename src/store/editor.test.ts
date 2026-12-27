@@ -73,7 +73,7 @@ it('saves typed text and the current playback settings', () => {
   expect(ed().save()).toBe(true);
   expect(ed().dirty).toBe(false);
   expect(useLibrary.getState().items).toEqual([ed().draft]);
-  expect(ed().draft.defaults).toEqual({ bpm: 144, lay: '2', avartansPerLay: 3 });
+  expect(ed().draft.defaults).toEqual({ bpm: 144, lay: '2', avartansPerLay: 3, lehraId: 'lehra-16' });
   expect(text('mukh')).toBe(MUKH);
 });
 it('does not save while a line has an error', () => {

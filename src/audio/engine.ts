@@ -1,7 +1,10 @@
 import { resolveBol } from '../domain/bols';
 import type { LayMode } from '../domain/composition';
+import { harmoniumKey, type Lehra } from '../domain/lehra';
 import type { Taal } from '../domain/taals';
 import type { CellRef, Timeline } from '../domain/timeline';
+import { LehraVoice, type PlayNote } from './lehraVoice';
+import { makeLoopable } from './loopBuffer';
 import { loadSamples } from './samples';
 import { TablaVoice, type PlaySample } from './tablaVoice';
 import { Transport } from './transport';
@@ -9,12 +12,24 @@ import { Transport } from './transport';
 export type VoiceId = 'tabla' | 'lehra';
 export type Playhead = { ref: CellRef | null; avartan: number; matra: number; lay: number };
 
+// Seconds. Held harmonium notes repeat the steady middle of their recording.
+const LOOP_START = 1;
+const LOOP_TAIL = 0.3;
+const LOOP_FADE = 0.25;
+const ATTACK = 0.02;
+const RELEASE = 0.06;
+
+const rateOf = (cents: number) => 2 ** (cents / 1200);
+
 /** The only place that touches the browser's audio system. */
 class Engine {
   private ctx: AudioContext | null = null;
   private outputs: Record<VoiceId, GainNode> | null = null;
   private volumes: Record<VoiceId, number> = { tabla: 0.9, lehra: 0.6 };
   private tablaSamples = new Map<string, AudioBuffer>();
+  private harmonium = new Map<string, AudioBuffer>();
+  private reeds = new Set<AudioBufferSourceNode>();
+  private saOffset = 1;
   private matras = 16;
   private stopTimer: (() => void) | null = null;
 
@@ -22,7 +37,7 @@ class Engine {
   private playTabla: PlaySample = (key, when, gain, detune) => {
     const source = this.ctx!.createBufferSource();
     source.buffer = this.tablaSamples.get(key)!;
-    source.playbackRate.value = 2 ** (detune / 1200);
+    source.playbackRate.value = rateOf(detune);
     const level = this.ctx!.createGain();
     level.gain.value = gain;
     source.connect(level).connect(this.outputs!.tabla);
@@ -31,8 +46,42 @@ class Engine {
   };
   private tabla = new TablaVoice(this.playTabla, () => this.transport.position());
 
+  private playNote: PlayNote = (note, when) => {
+    const ctx = this.ctx!;
+    const source = ctx.createBufferSource();
+    source.buffer = this.harmonium.get(harmoniumKey(note.swara, note.octave, this.saOffset))!;
+    source.playbackRate.value = rateOf(this.tabla.detune);
+    source.loop = true;
+    source.loopStart = LOOP_START;
+    source.loopEnd = source.buffer.duration - LOOP_TAIL;
+    const level = ctx.createGain();
+    const { gain } = level;
+    gain.setValueAtTime(0, when);
+    gain.linearRampToValueAtTime(1, when + ATTACK);
+    source.connect(level).connect(this.outputs!.lehra);
+    source.start(when);
+    this.reeds.add(source);
+    source.onended = () => this.reeds.delete(source);
+    let releaseAt = 0;
+    return {
+      release: (at) => {
+        gain.cancelScheduledValues(Math.max(at, when + ATTACK));
+        gain.setTargetAtTime(0, at, RELEASE / 3);
+        source.stop(at + RELEASE * 2);
+        releaseAt = at;
+      },
+      hold: () => {
+        gain.cancelScheduledValues(releaseAt);
+        source.stop(ctx.currentTime + 1e6); // the latest stop() is the one that counts
+      },
+      cancel: () => source.stop(),
+    };
+  };
+  private lehra = new LehraVoice(this.playNote);
+
   constructor() {
     this.transport.addVoice('tabla', this.tabla);
+    this.transport.addVoice('lehra', this.lehra);
   }
 
   /** Must first be called from a click or key press, or the browser keeps audio off. */
@@ -60,12 +109,24 @@ class Engine {
   async prepare(voice: VoiceId): Promise<void> {
     const ctx = this.context();
     if (voice === 'tabla') this.tablaSamples = await loadSamples(ctx, 'tabla');
+    else if (this.harmonium.size === 0) {
+      const samples = await loadSamples(ctx, 'harmonium');
+      if (this.harmonium.size > 0) return;
+      for (const buffer of samples.values())
+        for (let c = 0; c < buffer.numberOfChannels; c++) {
+          const data = buffer.getChannelData(c);
+          const rate = buffer.sampleRate;
+          data.set(makeLoopable(data, LOOP_START * rate, (buffer.duration - LOOP_TAIL) * rate, LOOP_FADE * rate));
+        }
+      this.harmonium = samples;
+    }
   }
 
   start(bpm: number, voices: Record<VoiceId, boolean>): void {
     this.stop();
     this.tabla.reset();
     this.transport.setEnabled('tabla', voices.tabla);
+    this.transport.setEnabled('lehra', voices.lehra);
     this.transport.start(bpm);
     this.stopTimer = startTimer(() => this.transport.tick());
   }
@@ -77,7 +138,16 @@ class Engine {
   }
 
   setVoice(id: VoiceId, on: boolean): void {
-    if (id === 'tabla') this.transport.setEnabled(id, on);
+    this.transport.setEnabled(id, on);
+  }
+
+  /** While playing, the new lehra or Sa is heard at once, from the same matra. */
+  setLehra(lehra: Lehra | null, saOffset: number): void {
+    const was = this.transport.isEnabled('lehra');
+    this.transport.setEnabled('lehra', false);
+    this.lehra.setLehra(lehra);
+    this.saOffset = saOffset;
+    this.transport.setEnabled('lehra', was);
   }
 
   setTimeline(taal: Taal, timeline: Timeline): void {
@@ -99,6 +169,7 @@ class Engine {
   setSur(cents: number): void {
     if (cents === this.tabla.detune) return;
     this.tabla.detune = cents;
+    for (const source of this.reeds) source.playbackRate.value = rateOf(cents);
     this.transport.refresh('tabla');
   }
 

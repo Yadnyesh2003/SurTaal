@@ -48,6 +48,10 @@ export class Transport {
     this.schedule(track, now);
   }
 
+  isEnabled(id: string): boolean {
+    return this.tracks.get(id)!.enabled;
+  }
+
   start(bpm: number): void {
     this.stop();
     this.clock = new Clock(this.now() + START_DELAY, 0, bpm);
@@ -104,7 +108,8 @@ export class Transport {
 
   /** Takes back sounds that have not started, so they can be scheduled again. */
   private cancelPending(track: Track, now: number): void {
-    for (const p of track.pending) {
+    // Latest first, so that each cancel finds the state its own sound left behind.
+    for (const p of track.pending.reverse()) {
       if (p.when <= now) continue;
       p.cancel();
       track.scheduledUntil = Math.min(track.scheduledUntil, p.matra);

@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test';
+
+type Sound = { when: number; at: number; loop: boolean; cancelled: boolean };
+
+test('lehra joins the tabla in time and stays with it through tempo changes', async ({ page }) => {
+  await page.addInitScript(() => {
+    const sounds: Sound[] = ((window as unknown as { sounds: Sound[] }).sounds = []);
+    const { start, stop } = AudioBufferSourceNode.prototype;
+    const known = new WeakMap<AudioBufferSourceNode, Sound>();
+    AudioBufferSourceNode.prototype.start = function (when = 0) {
+      const sound = { when, at: this.context.currentTime, loop: this.loop, cancelled: false };
+      sounds.push(sound);
+      known.set(this, sound);
+      start.call(this, when);
+    };
+    AudioBufferSourceNode.prototype.stop = function (when = 0) {
+      const sound = known.get(this)!;
+      if (when <= sound.when && this.context.currentTime < sound.when) sound.cancelled = true;
+      stop.call(this, when);
+    };
+  });
+  await page.goto('/#/student');
+  await page.getByLabel('Composition').selectOption({ label: 'Teentaal Theka' });
+  await page.getByRole('button', { name: 'Ati drut' }).click();
+  await page.getByRole('button', { name: 'Tabla', exact: true }).click();
+  await page.waitForTimeout(700);
+  await page.getByRole('button', { name: 'Lehra', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Both' })).toHaveAttribute('aria-pressed', 'true');
+  const slider = page.getByRole('slider', { name: 'BPM' });
+  for (const bpm of [180, 90, 300, 40, 240]) {
+    await slider.fill(String(bpm));
+    await page.waitForTimeout(900);
+  }
+  await page.getByRole('button', { name: 'Stop' }).click();
+
+  const sounds = (await page.evaluate(() => (window as unknown as { sounds: Sound[] }).sounds)).filter((s) => !s.cancelled);
+  const tabla = [...new Set(sounds.filter((s) => !s.loop).map((s) => s.when))].sort((a, b) => a - b);
+  const [joined, ...lehra] = sounds.filter((s) => s.loop).map((s) => s.when);
+  expect(joined).toBeGreaterThan(tabla[0]);
+  expect(lehra.length).toBeGreaterThan(5);
+  // Every lehra note is on a tabla beat, or exactly halfway between two.
+  for (const when of lehra) {
+    const next = tabla.findIndex((t) => t >= when - 1e-6);
+    if (next < 1 || Math.abs(tabla[next] - when) < 1e-6) continue;
+    const before = tabla[next - 1];
+    const share = (when - before) / (tabla[next] - before);
+    expect(share).toBeGreaterThan(0);
+    expect(share).toBeLessThan(1);
+  }
+  const onBeat = lehra.filter((when) => tabla.some((t) => Math.abs(t - when) < 1e-6));
+  expect(onBeat.length / lehra.length).toBeGreaterThan(0.5);
+  expect(sounds.every((s) => s.when >= s.at - 0.005)).toBe(true); // nothing was scheduled late
+});

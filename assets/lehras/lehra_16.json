@@ -1,0 +1,11 @@
+{
+  "id": "lehra-16",
+  "name": "Teentaal lehra (draft)",
+  "taalIds": [
+    "teentaal",
+    "tilwada"
+  ],
+  "matras": 16,
+  "draft": true,
+  "notation": "S' - [N S'] d | - P [M P] g | - M [g R] S | [R g] [M P] d N"
+}

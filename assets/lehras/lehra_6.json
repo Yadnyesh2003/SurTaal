@@ -1,0 +1,10 @@
+{
+  "id": "lehra-6",
+  "name": "Dadra lehra (draft)",
+  "taalIds": [
+    "dadra"
+  ],
+  "matras": 6,
+  "draft": true,
+  "notation": "S' N d | P [M P] [d N]"
+}

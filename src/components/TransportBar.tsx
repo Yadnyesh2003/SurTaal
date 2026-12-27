@@ -14,10 +14,11 @@ const LAYS: [LayMode, string][] = [
   ['auto-1-2', '1x, then 2x'],
   ['auto-1-2-4', '1x, 2x, then 4x'],
 ];
+const SA = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const CONTROLS = 'input, textarea, select, button, a, [contenteditable], [role=dialog]';
 
 export function TransportBar({ taalControl }: { taalControl?: ReactNode }) {
-  const { settings: s, status, tablaOn, lehraOn, error, update, play, toggleVoice, stop } = usePlayer();
+  const { settings: s, status, tablaOn, lehraOn, busy, error, lehras, update, play, toggleVoice, stop } = usePlayer();
   const [head, setHead] = useState<Playhead | null>(null);
   const [more, setMore] = useState(false);
   usePlayhead(setHead);
@@ -38,14 +39,13 @@ export function TransportBar({ taalControl }: { taalControl?: ReactNode }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const loading = status === 'loading';
   return (
     <section aria-label="Playback" className={styles.bar}>
       <div className={styles.main}>
-        <div className={styles.group} aria-busy={loading}>
-          <button type="button" className="btn" aria-pressed={tablaOn} aria-busy={loading} onClick={() => void toggleVoice('tabla')}>Tabla</button>
-          <button type="button" className="btn" aria-pressed={lehraOn} aria-busy={loading} disabled>Lehra</button>
-          <button type="button" className="btn" aria-pressed={tablaOn && lehraOn} aria-busy={loading} disabled onClick={() => void play('both')}>Both</button>
+        <div className={styles.group} aria-busy={busy}>
+          <button type="button" className="btn" aria-pressed={tablaOn} aria-busy={busy} onClick={() => void toggleVoice('tabla')}>Tabla</button>
+          <button type="button" className="btn" aria-pressed={lehraOn} aria-busy={busy} onClick={() => void toggleVoice('lehra')}>Lehra</button>
+          <button type="button" className="btn" aria-pressed={tablaOn && lehraOn} aria-busy={busy} onClick={() => void play('both')}>Both</button>
           <button type="button" className="btn" disabled={status === 'stopped'} onClick={stop}>Stop</button>
         </div>
         <dl className={styles.readout}>
@@ -82,8 +82,22 @@ export function TransportBar({ taalControl }: { taalControl?: ReactNode }) {
           <input type="range" min={-600} max={600} step={25} value={s.surCents} aria-valuetext={`${s.surCents} cents`} onChange={(e) => update({ surCents: Number(e.target.value) })} />
           <output>{s.surCents > 0 ? '+' : ''}{s.surCents}</output>
         </label>
+        <label>Lehra
+          <select className="field" value={s.lehraId ?? ''} disabled={lehras.length === 0} onChange={(e) => update({ lehraId: e.target.value || null })}>
+            <option value="">None</option>
+            {lehras.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+          </select>
+        </label>
+        <label>Sa
+          <select className="field" value={s.saOffset} onChange={(e) => update({ saOffset: Number(e.target.value) })}>
+            {SA.map((name, i) => <option key={name} value={i}>{name}</option>)}
+          </select>
+        </label>
         <label>Tabla volume
           <input type="range" min={0} max={1} step={0.05} value={s.tablaVol} onChange={(e) => update({ tablaVol: Number(e.target.value) })} />
+        </label>
+        <label>Lehra volume
+          <input type="range" min={0} max={1} step={0.05} value={s.lehraVol} onChange={(e) => update({ lehraVol: Number(e.target.value) })} />
         </label>
       </div>
     </section>

@@ -104,3 +104,47 @@ it('sounds a single bol on request', async () => {
   await engine.playBol('tirakita');
   expect(audio.started.map((s) => s.url.match(/(\w+?)(-[\w-]+)?\.mp3/)?.[1])).toEqual(['ti', 'ra', 'ke', 'te']);
 });
+
+const taalPiece = (taalId: 'teentaal' | 'custom'): Composition => ({
+  ...piece(), id: crypto.randomUUID(), taalId, ...(taalId === 'custom' ? { customTaal: { matras: 11, vibhags: [4, 4, 3], marks: ['X', 2, 3] } } : {}),
+});
+it('chooses a lehra for the taal and plays both together', async () => {
+  p().setComposition(taalPiece('teentaal'));
+  expect(p().settings.lehraId).toBe('lehra-16');
+  await p().play('both');
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: true });
+  expect(audio.started.some((s) => /h6\d/.test(s.url))).toBe(true);
+});
+it('plays the lehra even when no bols are written', async () => {
+  p().setComposition(piece(''));
+  await p().play('lehra');
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: false, lehraOn: true });
+});
+it('has no lehra for a length that none fits', async () => {
+  p().setComposition(taalPiece('custom'));
+  expect(p().settings.lehraId).toBeNull();
+  await p().play('lehra');
+  expect(p()).toMatchObject({ status: 'stopped', error: 'There is no lehra for this taal yet.' });
+});
+it('keeps the tabla playing when the harmonium cannot load', async () => {
+  audio.failing.add('h50');
+  p().setComposition(piece());
+  await p().play('tabla');
+  await p().toggleVoice('lehra');
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: false, error: expect.stringMatching(/harmonium/) });
+  audio.failing.clear();
+  await p().toggleVoice('lehra');
+  expect(p()).toMatchObject({ lehraOn: true, error: null });
+});
+it('turns only the lehra off when it is set to none', async () => {
+  p().setComposition(piece());
+  await p().play('both');
+  p().update({ lehraId: null });
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: false });
+});
+it('uses the saved lehra when it fits the taal', () => {
+  p().setComposition(piece(MUKH, { lehraId: 'lehra-16' }));
+  expect(p().settings.lehraId).toBe('lehra-16');
+  p().setComposition(piece(MUKH, { lehraId: 'lehra-7' }));
+  expect(p().settings.lehraId).toBe('lehra-16');
+});

@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import { engine, type VoiceId } from '../audio/engine';
 import { MAX_AVARTANS_PER_LAY, MAX_BPM, MIN_BPM, taalOf, type Composition, type LayMode } from '../domain/composition';
+import { lehrasFor, type Lehra } from '../domain/lehra';
 import { buildTimeline } from '../domain/timeline';
+import { LEHRAS } from './lehras';
 
 export type Settings = {
   bpm: number;
@@ -20,7 +22,11 @@ type Player = {
   tablaOn: boolean;
   lehraOn: boolean;
   loopSectionId: string | null;
+  /** True while harmonium sounds load behind a playing tabla. */
+  busy: boolean;
   error: string | null;
+  /** The lehras that fit the current taal. */
+  lehras: Lehra[];
   setComposition(c: Composition): void;
   update(patch: Partial<Settings>): void;
   setLoop(sectionId: string | null): void;
@@ -81,7 +87,9 @@ export const usePlayer = create<Player>((set, get) => {
     tablaOn: false,
     lehraOn: false,
     loopSectionId: null,
+    busy: false,
     error: null,
+    lehras: [],
 
     setComposition(c) {
       if (c === current) return;
@@ -93,6 +101,12 @@ export const usePlayer = create<Player>((set, get) => {
         set({ loopSectionId: null, error: null });
         get().update({ bpm: c.defaults.bpm, layMode: c.defaults.lay, avartansPerLay: c.defaults.avartansPerLay });
       } else if (!c.sections.some((s) => s.id === get().loopSectionId)) set({ loopSectionId: null });
+      if (isNew || newTaal) {
+        const lehras = lehrasFor(LEHRAS, taalOf(c));
+        const saved = lehras.find((l) => l.id === c.defaults.lehraId);
+        set({ lehras });
+        get().update({ lehraId: (saved ?? lehras[0])?.id ?? null });
+      }
       showTimeline();
       if (boxes > 0) set({ error: null });
       else if (get().status !== 'stopped' && get().tablaOn) void get().toggleVoice('tabla');
@@ -107,6 +121,13 @@ export const usePlayer = create<Player>((set, get) => {
       engine.setSur(s.surCents);
       engine.setVolume('tabla', s.tablaVol);
       engine.setVolume('lehra', s.lehraVol);
+      if (s.lehraId !== before.lehraId || s.saOffset !== before.saOffset)
+        engine.setLehra(LEHRAS.find((l) => l.id === s.lehraId) ?? null, s.saOffset);
+      if (s.lehraId === null && get().lehraOn) {
+        if (!get().tablaOn) return get().stop();
+        engine.setVoice('lehra', false);
+        set({ lehraOn: false });
+      }
     },
 
     setLoop(sectionId) {
@@ -116,28 +137,35 @@ export const usePlayer = create<Player>((set, get) => {
 
     async play(mode) {
       const tablaOn = mode !== 'lehra';
-      const lehraOn = mode !== 'tabla';
+      let lehraOn = mode !== 'tabla';
+      let problem: string | null = null;
       if (tablaOn && boxes === 0) {
         get().stop();
         return set({ error: 'This item has no bols yet.' });
       }
+      if (lehraOn && !get().settings.lehraId)
+        return set({ error: get().lehras.length ? 'Choose a lehra first.' : 'There is no lehra for this taal yet.' });
       const mine = ++request;
       if (get().status !== 'playing') set({ status: 'loading' });
-      set({ error: null });
+      set({ error: null, busy: true });
       for (const voice of ['tabla', 'lehra'] as const) {
         if (!(voice === 'tabla' ? tablaOn : lehraOn)) continue;
         const ok = await load(voice);
         if (mine !== request) return;
-        if (!ok) {
+        if (ok) continue;
+        problem = LOAD_ERROR[voice];
+        if (voice === 'lehra' && tablaOn) lehraOn = false;
+        else {
           get().stop();
-          return set({ error: LOAD_ERROR[voice] });
+          return set({ error: problem });
         }
       }
+      lehraOn &&= get().settings.lehraId !== null; // it may have been set to none meanwhile
       if (get().status === 'playing') {
         engine.setVoice('tabla', tablaOn);
         engine.setVoice('lehra', lehraOn);
       } else engine.start(get().settings.bpm, { tabla: tablaOn, lehra: lehraOn });
-      set({ status: 'playing', tablaOn, lehraOn });
+      set({ status: 'playing', tablaOn, lehraOn, busy: false, error: problem });
     },
 
     async toggleVoice(voice) {
@@ -151,7 +179,7 @@ export const usePlayer = create<Player>((set, get) => {
     stop() {
       request++;
       engine.stop();
-      set({ status: 'stopped', tablaOn: false, lehraOn: false });
+      set({ status: 'stopped', tablaOn: false, lehraOn: false, busy: false });
     },
   };
 });
