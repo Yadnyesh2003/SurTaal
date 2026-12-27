@@ -38,7 +38,7 @@ test('lehra joins the tabla in time and stays with it through tempo changes', as
   const [joined, ...lehra] = sounds.filter((s) => s.loop).map((s) => s.when);
   expect(joined).toBeGreaterThan(tabla[0]);
   expect(lehra.length).toBeGreaterThan(5);
-  // Every lehra note is on a tabla beat, or exactly halfway between two.
+  // The lehra never drifts: most notes fall exactly on a tabla beat, the split matras between two.
   for (const when of lehra) {
     const next = tabla.findIndex((t) => t >= when - 1e-6);
     if (next < 1 || Math.abs(tabla[next] - when) < 1e-6) continue;

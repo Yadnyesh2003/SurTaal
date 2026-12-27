@@ -84,3 +84,8 @@ export function exportFile(c: Composition): { filename: string; json: string } {
   const slug = c.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   return { filename: `${slug || 'composition'}.json`, json: JSON.stringify(c, null, 2) + '\n' };
 }
+
+// Another tab of this browser saved or deleted something.
+window.addEventListener('storage', (e) => {
+  if (e.key === STORAGE_KEY || e.key === null) useLibrary.getState().reload();
+});
