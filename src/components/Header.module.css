@@ -1,0 +1,18 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-2) var(--space-8);
+  background: var(--page);
+}
+.brand { font-weight: 800; color: var(--accent); text-decoration: none; }
+.page {
+  padding: 0 var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  font-size: var(--font-md);
+  font-weight: 600;
+}
+.title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-4xl); }
+.theme { margin-left: auto; }
