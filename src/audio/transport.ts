@@ -85,9 +85,9 @@ export class Transport {
     this.schedule(track, now);
   }
 
-  /** Matras since the start, or null when stopped. */
-  position(): number | null {
-    return this.clock ? this.clock.matraAt(this.now()) : null;
+  /** Matras since the start, or null when stopped. `latency` looks back by that many seconds. */
+  position(latency = 0): number | null {
+    return this.clock ? this.clock.matraAt(this.now() - latency) : null;
   }
 
   private schedule(track: Track, now: number): void {

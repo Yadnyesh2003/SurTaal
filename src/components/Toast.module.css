@@ -1,0 +1,10 @@
+.region { position: fixed; z-index: 50; right: var(--space-8); bottom: var(--space-8); pointer-events: none; }
+.toast {
+  max-width: min(360px, calc(100vw - 2 * var(--space-8)));
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--text);
+  color: var(--page);
+  box-shadow: var(--shadow-1);
+  font-size: var(--font-3xl);
+}
