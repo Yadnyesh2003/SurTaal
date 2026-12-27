@@ -85,3 +85,33 @@ it('keeps the good items when one is damaged', () => {
   expect(lib().items).toEqual([c]);
   expect(localStorage.getItem(`${STORAGE_KEY}.backup`)).toBe(raw);
 });
+
+it('refuses what could not be read back', () => {
+  const c = make();
+  expect(lib().save({ ...c, name: 'x'.repeat(201) })).toBe(false);
+  expect(lib().error).toMatch(/name/);
+  expect(lib().save({ ...c, sections: c.sections.map((s) => ({ ...s, notation: 'dha '.repeat(6000) })) })).toBe(false);
+  expect(lib().items).toEqual([]);
+  expect(lib().save(lib().duplicate(make('x'.repeat(198))))).toBe(true);
+  lib().reload();
+  expect(lib().items).toHaveLength(1);
+});
+it('separates a local copy from the default it became', () => {
+  const published = { ...make('Mine'), id: PRESETS[0].id };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([published]));
+  lib().reload();
+  const [item] = lib().items;
+  expect(item.name).toBe('Mine');
+  expect(item.id).not.toBe(PRESETS[0].id);
+  lib().reload();
+  expect(lib().items[0].id).toBe(item.id);
+  expect(lib().remove(item.id)).toBe(true);
+});
+it('keeps items that another tab saved without telling this one', () => {
+  const mine = make('Mine');
+  const theirs = make('Theirs');
+  lib().save(mine);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([mine, theirs]));
+  lib().save({ ...mine, name: 'Mine 2' });
+  expect(lib().items.map((i) => i.name)).toEqual(['Mine 2', 'Theirs']);
+});

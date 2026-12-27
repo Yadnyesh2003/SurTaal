@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { BolGrid } from '../components/BolGrid';
 import { BolKeyboard } from '../components/BolKeyboard';
 import { ask, Questions } from '../components/Dialog';
@@ -18,15 +18,25 @@ import styles from './Instructor.module.css';
 
 /** Offers to save unsaved edits. Resolves to false if the user wants to stay. */
 async function mayLeave(): Promise<boolean> {
-  const { dirty, draft, save } = useEditor.getState();
+  const { dirty, draft } = useEditor.getState();
   if (!dirty) return true;
   const answer = await ask('Save your changes?', `“${draft.name}” has changes that are not saved.`, ['Discard', 'Save']);
   if (answer === 'Discard') return true;
-  return answer === 'Save' && trySave(save);
+  return answer === 'Save' && trySave();
 }
 
-function trySave(save: () => boolean): boolean {
-  const saved = save();
+async function trySave(): Promise<boolean> {
+  const { save, draft } = useEditor.getState();
+  let saved = save();
+  if (!saved && useEditor.getState().conflict) {
+    const answer = await ask(
+      'This item was changed in another tab',
+      `“${draft.name}” was saved in another tab after you opened it here. Save yours as a copy, or replace the other version?`,
+      ['Replace', 'Save as a copy'],
+    );
+    if (!answer) return false;
+    saved = save(answer === 'Replace' ? 'replace' : 'copy');
+  }
   if (saved) toast('Saved in this browser');
   else if (Object.keys(useEditor.getState().errors).length) toast('Not saved. Fix the marked lines first.');
   return saved;
@@ -40,16 +50,9 @@ function download(filename: string, text: string) {
 }
 
 export function Instructor() {
-  const { draft, dirty, readOnly, open, create, add, remove, setTaal, draftDohra, rename, save } = useEditor();
+  const { draft, dirty, readOnly, open, create, add, remove, setTaal, draftDohra, rename } = useEditor();
   const library = useLibrary();
   const [dialog, setDialog] = useState<'new' | 'rename' | null>(null);
-
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
 
   const deleteItem = async () => {
     const answer = await ask('Delete this item?', `“${draft.name}” will be removed from this browser. This cannot be undone.`, ['Delete']);
@@ -68,9 +71,9 @@ export function Instructor() {
       await ask('This file could not be imported', <ul>{result.errors.slice(0, 8).map((e) => <li key={e}>{e}</li>)}</ul>, []);
   };
   const exportItem = () => {
-    if (Object.keys(useEditor.getState().texts).map((id) => useEditor.getState().load(id)).includes(false))
-      return toast('Not exported. Fix the marked lines first.');
-    const { filename, json } = exportFile(useEditor.getState().draft);
+    const item = useEditor.getState().snapshot();
+    if (!item) return toast('Not exported. Fix the marked lines first.');
+    const { filename, json } = exportFile(item);
     download(filename, json);
   };
   const addPart = (kind: Section['kind']) => {
@@ -113,7 +116,7 @@ export function Instructor() {
                   <button type="button" className="btn btn-primary" onClick={() => open(library.duplicate(draft), true)}>Duplicate to edit</button>
                 ) : (
                   <>
-                    <button type="button" className="btn btn-primary" onClick={() => trySave(save)}>Save</button>
+                    <button type="button" className="btn btn-primary" onClick={() => void trySave()}>Save</button>
                     <button type="button" className="btn" onClick={() => setDialog('rename')}>Rename</button>
                     <button type="button" className="btn" onClick={async () => { if (await mayLeave()) open(library.duplicate(useEditor.getState().draft), true); }}>Duplicate</button>
                     <button type="button" className="btn" onClick={() => void deleteItem()}>Delete</button>

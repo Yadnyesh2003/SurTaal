@@ -16,6 +16,8 @@ export interface Voice {
 
 const LOOKAHEAD = 0.12;
 const START_DELAY = 0.05;
+/** Behind by more than this, the page was frozen: what was missed is skipped. */
+const MAX_LATE = 0.05;
 
 type Pending = { matra: number; when: number; cancel(): void };
 type Track = { voice: Voice; enabled: boolean; scheduledUntil: number; pending: Pending[] };
@@ -97,6 +99,12 @@ export class Transport {
   private schedule(track: Track, now: number): void {
     if (!this.clock || !track.enabled) return;
     track.pending = track.pending.filter((p) => p.when > now);
+    if (this.clock.timeAt(track.scheduledUntil) < now - MAX_LATE) {
+      const position = this.clock.matraAt(now);
+      track.scheduledUntil = position;
+      track.voice.silence(now);
+      track.voice.join?.(position, now);
+    }
     const until = this.clock.matraAt(now + LOOKAHEAD);
     if (until <= track.scheduledUntil) return;
     for (const event of track.voice.eventsBetween(track.scheduledUntil, until)) {

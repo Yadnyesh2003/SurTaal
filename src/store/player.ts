@@ -62,6 +62,7 @@ const LOAD_ERROR: Record<VoiceId, string> = {
 export const usePlayer = create<Player>((set, get) => {
   let current: Composition | null = null;
   let boxes = 0;
+  let wanted = { tabla: false, lehra: false }; // what the user asked for, also while it loads
   let request = 0; // Raised by every play and stop, so an outdated load is ignored.
 
   const showTimeline = () => {
@@ -82,6 +83,7 @@ export const usePlayer = create<Player>((set, get) => {
   };
 
   const silenceLehra = () => {
+    wanted = { ...wanted, lehra: false };
     if (!get().tablaOn) return get().stop();
     engine.setVoice('lehra', false);
     set({ lehraOn: false, busy: false });
@@ -165,6 +167,7 @@ export const usePlayer = create<Player>((set, get) => {
       if (lehraOn && !get().settings.lehraId)
         return set({ error: get().lehras.length ? 'Choose a lehra first.' : 'There is no lehra for this taal yet.' });
       const mine = ++request;
+      wanted = { tabla: tablaOn, lehra: lehraOn };
       if (get().status !== 'playing') set({ status: 'loading' });
       set({ error: null, busy: true });
       for (const voice of ['tabla', 'lehra'] as const) {
@@ -176,13 +179,14 @@ export const usePlayer = create<Player>((set, get) => {
         } while (ok && voice === 'lehra' && !engine.lehraReady()); // Sa or lehra changed while loading
         if (ok) continue;
         problem = LOAD_ERROR[voice];
-        if (voice === 'lehra' && tablaOn) lehraOn = false;
+        if (voice === 'lehra' && tablaOn) wanted.lehra = lehraOn = false;
         else {
           get().stop();
           return set({ error: problem });
         }
       }
       lehraOn &&= get().settings.lehraId !== null; // it may have been set to none meanwhile
+      if (!tablaOn && !lehraOn) return get().stop();
       if (get().status === 'playing') {
         engine.setVoice('tabla', tablaOn);
         engine.setVoice('lehra', lehraOn);
@@ -191,8 +195,8 @@ export const usePlayer = create<Player>((set, get) => {
     },
 
     async toggleVoice(voice) {
-      const { tablaOn, lehraOn, status, play, stop } = get();
-      const next = status === 'stopped' ? { tabla: false, lehra: false } : { tabla: tablaOn, lehra: lehraOn };
+      const { play, stop } = get();
+      const next = { ...wanted };
       next[voice] = !next[voice];
       if (!next.tabla && !next.lehra) return stop();
       await play(next.tabla && next.lehra ? 'both' : next.tabla ? 'tabla' : 'lehra');
@@ -200,6 +204,7 @@ export const usePlayer = create<Player>((set, get) => {
 
     stop() {
       request++;
+      wanted = { tabla: false, lehra: false };
       engine.stop();
       set({ status: 'stopped', tablaOn: false, lehraOn: false, busy: false });
     },

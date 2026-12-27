@@ -14,6 +14,7 @@ const GROUPS: [BolKey['group'], string][] = [
 export function BolKeyboard() {
   const { on, mode, field } = useKeyboard();
   const panel = useRef<HTMLElement>(null);
+  const handled = useRef(false);
 
   // Lets the page scroll far enough to show what is behind the panel.
   useEffect(() => {
@@ -31,13 +32,17 @@ export function BolKeyboard() {
 
   if (!on) return null;
   const line = field?.isConnected ? field : null;
-  // Acting on press, not click, keeps the caret in the line and sounds at once.
+  // A mouse acts on press, so the sound is immediate. A finger acts when lifted, so
+  // that a swipe only scrolls. Keyboards and screen readers send a click alone.
   const press = (action: () => void) => ({
-    onPointerDown: (e: React.PointerEvent) => { e.preventDefault(); action(); },
-    onKeyDown: (e: React.KeyboardEvent) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      e.preventDefault();
-      action();
+    onPointerDown: (e: React.PointerEvent) => {
+      handled.current = e.pointerType !== 'touch' && e.button === 0;
+      if (handled.current) action();
+    },
+    onMouseDown: (e: React.MouseEvent) => e.preventDefault(), // keeps the caret in the line
+    onClick: (e: React.MouseEvent) => {
+      if (!handled.current || e.detail === 0) action();
+      handled.current = false;
     },
   });
   return (

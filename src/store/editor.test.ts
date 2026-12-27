@@ -1,9 +1,9 @@
-import { beforeEach, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { MUKH } from '../domain/fixtures';
 import { createComposition } from '../domain/structure';
 import { TAALS } from '../domain/taals';
 import { useEditor } from './editor';
-import { useLibrary } from './library';
+import { STORAGE_KEY, useLibrary } from './library';
 import { usePlayer } from './player';
 import { PRESETS } from './presets';
 
@@ -89,4 +89,62 @@ it('renames the draft and its saved copy', () => {
   expect(ed().draft.name).toBe('Better');
   expect(useLibrary.getState().items[0].name).toBe('Better');
   expect(ed().dirty).toBe(false);
+});
+
+it('does not drop typed text when a box is updated', () => {
+  ed().setText(id('mukh'), MUKH);
+  ed().load(id('mukh'));
+  ed().setText(id('mukh'), 'dha dhin');
+  expect(ed().setCell(id('mukh'), 0, 'tin')).toMatch(/load the bols you typed/i);
+  expect(ed().texts[id('mukh')]).toBe('dha dhin');
+  expect(text('mukh')).toBe(MUKH);
+});
+it('warns before the page closes for as long as there are unsaved edits', () => {
+  const leaving = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+  expect(leaving()).toBe(false);
+  ed().setText(id('mukh'), 'dha');
+  expect(leaving()).toBe(true);
+  ed().save();
+  expect(leaving()).toBe(false);
+});
+
+describe('the same item in two tabs', () => {
+  const otherTab = (name: string) => {
+    const changed = { ...ed().draft, name };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([changed]));
+    useLibrary.getState().reload();
+  };
+  beforeEach(() => { ed().save(); });
+  it('takes over the newer version when nothing was edited here', () => {
+    otherTab('Newer');
+    expect(ed().draft.name).toBe('Newer');
+    expect(ed().dirty).toBe(false);
+  });
+  it('does not overwrite the newer version without asking', () => {
+    ed().setText(id('mukh'), MUKH);
+    otherTab('Newer');
+    expect(ed().save()).toBe(false);
+    expect(ed().conflict).toBe(true);
+    expect(useLibrary.getState().items[0].name).toBe('Newer');
+    expect(ed().save('replace')).toBe(true);
+    expect(useLibrary.getState().items.map((i) => i.name)).toEqual(['Mine']);
+  });
+  it('can keep both', () => {
+    ed().setText(id('mukh'), MUKH);
+    otherTab('Newer');
+    ed().save();
+    expect(ed().save('copy')).toBe(true);
+    expect(useLibrary.getState().items.map((i) => i.name)).toEqual(['Newer', 'Mine copy']);
+    expect(ed().draft.name).toBe('Mine copy');
+  });
+});
+it('exports what is on screen, with the current settings', () => {
+  usePlayer.getState().setComposition(ed().draft);
+  usePlayer.getState().update({ bpm: 111 });
+  ed().setText(id('mukh'), MUKH);
+  expect(ed().snapshot()).toMatchObject({ defaults: { bpm: 111 }, sections: [{ notation: MUKH }, {}, {}, {}] });
+  ed().setText(id('mukh'), 'foo');
+  expect(ed().snapshot()).toBeNull();
+  ed().open(PRESETS[0]);
+  expect(ed().snapshot()).toBe(PRESETS[0]);
 });

@@ -147,6 +147,29 @@ describe('bol keyboard', () => {
     fireEvent.pointerDown(key);
     expect([line('Mukh').value, play.mock.calls.length]).toEqual(['dha dha ', 2]);
   });
+  it('types on a tap but not on a swipe', async () => {
+    vi.spyOn(engine, 'playBol').mockResolvedValue();
+    await turnOn();
+    const key = screen.getByRole('button', { name: 'Dha, key Q' });
+    fireEvent.pointerDown(key, { pointerType: 'touch' });
+    fireEvent.pointerCancel(key, { pointerType: 'touch' });
+    expect(line('Mukh').value).toBe('');
+    fireEvent.pointerDown(key, { pointerType: 'touch' });
+    fireEvent.click(key, { detail: 1 });
+    expect(line('Mukh').value).toBe('dha ');
+    await user.pointer({ keys: '[MouseLeft]', target: key });
+    expect(line('Mukh').value).toBe('dha dha ');
+    key.focus();
+    await user.keyboard('{Enter}');
+    expect(line('Mukh').value).toBe('dha dha dha ');
+  });
+  it('does not write to a line that is gone', async () => {
+    vi.spyOn(engine, 'playBol').mockResolvedValue();
+    await turnOn();
+    act(() => useEditor.getState().open(createComposition('kayda', TAALS.teentaal, 'Next')));
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Dha, key Q' }));
+    expect(useEditor.getState().dirty).toBe(false);
+  });
   it('asks for a line first', async () => {
     open();
     await user.click(within(card('Mukh')).getByRole('switch', { name: 'Bol keyboard' }));

@@ -6,8 +6,8 @@ export function makeLoopable(data: Float32Array, start: number, end: number, fad
   const out = data.slice();
   const [s, e, f] = [Math.round(start), Math.round(end), Math.round(fade)];
   for (let i = 0; i < f; i++) {
-    const t = (i + 1) / f;
-    out[e - f + i] = data[e - f + i] * (1 - t) + data[s - f + i] * t;
+    const t = (((i + 1) / f) * Math.PI) / 2; // equal power, so the level does not dip
+    out[e - f + i] = data[e - f + i] * Math.cos(t) + data[s - f + i] * Math.sin(t);
   }
   return out;
 }

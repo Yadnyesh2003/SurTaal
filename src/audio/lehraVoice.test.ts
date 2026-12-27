@@ -79,3 +79,10 @@ it('loops a held sample without a click', () => {
   expect(Math.abs(looped[1000] - looped[3699])).toBeLessThanOrEqual(steps(1000, 3698) * 1.01);
   expect(looped.slice(0, 3400)).toEqual(wave.slice(0, 3400));
 });
+it('keeps an even level where a held sample repeats', () => {
+  let seed = 1;
+  const noise = Float32Array.from({ length: 40_000 }, () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1);
+  const looped = makeLoopable(noise, 10_000, 37_000, 2500);
+  const rms = (from: number, to: number) => Math.sqrt(looped.slice(from, to).reduce((s, v) => s + v * v, 0) / (to - from));
+  expect(20 * Math.log10(rms(35_250, 36_250) / rms(12_000, 30_000))).toBeGreaterThan(-1);
+});

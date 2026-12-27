@@ -119,3 +119,20 @@ describe('Transport', () => {
     expect(heard.map((h) => h.matra)).toEqual(heard.map((_, i) => i));
   });
 });
+
+it('skips what was missed during a freeze instead of sounding it all at once', () => {
+  const t = new Transport(() => now);
+  const a = beat();
+  t.addVoice('a', a.voice);
+  t.setEnabled('a', true);
+  t.start(240);
+  run(t, 1);
+  now += 4.1;
+  t.tick();
+  run(t, 1);
+  const times = a.heard().map((h) => h.when);
+  expect(new Set(times).size).toBe(times.length);
+  const afterFreeze = a.heard().filter((h) => h.when > 9);
+  expect(afterFreeze[0].matra).toBe(21);
+  expect(a.voice.join).toHaveBeenCalledTimes(1);
+});

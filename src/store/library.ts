@@ -22,8 +22,12 @@ function read(): Pick<Library, 'items' | 'error'> {
     raw = localStorage.getItem(STORAGE_KEY);
     if (raw === null) return { items: [], error: null };
     const results = (JSON.parse(raw) as unknown[]).map(parseComposition);
-    const items = results.flatMap((r) => (r.ok ? [r.value] : []));
-    if (items.length === results.length) return { items, error: null };
+    // A local item that was published as a default keeps its own place, under a new id.
+    const items = results.flatMap((r) => (r.ok ? [isPreset(r.value.id) ? { ...r.value, id: crypto.randomUUID() } : r.value] : []));
+    if (items.length === results.length) {
+      if (results.some((r) => r.ok && isPreset(r.value.id))) localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      return { items, error: null };
+    }
     localStorage.setItem(`${STORAGE_KEY}.backup`, raw);
     return { items, error: 'Some saved items could not be read. A backup was kept in this browser.' };
   } catch {
@@ -51,7 +55,12 @@ export const useLibrary = create<Library>((set, get) => {
     ...read(),
     save(c) {
       if (isPreset(c.id)) return false;
-      const { items } = get();
+      const checked = parseComposition(c);
+      if (!checked.ok) {
+        set({ error: `Could not save. ${checked.errors.join('; ')}` });
+        return false;
+      }
+      const { items } = read(); // another tab may have saved since
       return write(items.some((i) => i.id === c.id) ? items.map((i) => (i.id === c.id ? c : i)) : [...items, c]);
     },
     rename(id, name) {
@@ -59,10 +68,10 @@ export const useLibrary = create<Library>((set, get) => {
       return !!item && name.trim() !== '' && get().save({ ...item, name: name.trim() });
     },
     remove(id) {
-      const { items } = get();
+      const { items } = read();
       return items.some((i) => i.id === id) && write(items.filter((i) => i.id !== id));
     },
-    duplicate: (c) => ({ ...structuredClone(c), id: crypto.randomUUID(), name: `${c.name} copy` }),
+    duplicate: (c) => ({ ...structuredClone(c), id: crypto.randomUUID(), name: `${c.name.slice(0, 190)} copy` }),
     importJson(text) {
       let json: unknown;
       try {

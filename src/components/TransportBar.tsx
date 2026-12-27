@@ -31,6 +31,7 @@ export function TransportBar({ taalControl }: { taalControl?: ReactNode }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'Space' || e.defaultPrevented || (e.target as Element).closest?.(CONTROLS)) return;
       e.preventDefault();
+      if (e.repeat) return;
       const { status: now, stop: stopNow, play: playNow } = usePlayer.getState();
       if (now === 'stopped') void playNow(lastMode.current);
       else stopNow();

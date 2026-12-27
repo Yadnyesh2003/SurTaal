@@ -39,3 +39,7 @@ it('maps every documented key once', () => {
   for (const k of KEYMAP.filter((x) => x.group !== 'symbol'))
     expect(parseNotation(k.insert, TAALS.teentaal, { checkVibhags: false }).issues).toEqual([]);
 });
+it('adds the bols of a suggestion to a bracket that is already open', () => {
+  expect(insert('[dha ‸', '[ti ra ke te]')).toBe('[dha ti ra ke te ‸');
+  expect(insert('[dha] ‸', '[ti ra]')).toBe('[dha] [ti ra] ‸');
+});

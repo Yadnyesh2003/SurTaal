@@ -23,15 +23,21 @@ function edit(field: HTMLTextAreaElement, change: (text: string, caret: number) 
   field.setSelectionRange(next.caret, next.caret);
 }
 
+const currentField = () => {
+  const { field } = useKeyboard.getState();
+  return field?.isConnected ? field : null;
+};
+
 /** Does what a bol key does in the current mode, from the screen or the laptop. */
 export function pressBolKey(key: BolKey): void {
-  const { mode, field } = useKeyboard.getState();
+  const { mode } = useKeyboard.getState();
+  const field = currentField();
   if (mode !== 'write' && key.bol) void engine.playBol(key.bol).catch(() => {});
   if (mode !== 'play' && field) edit(field, (text, caret) => insertToken(text, caret, key.insert));
 }
 
 export function pressDelete(): void {
-  const { field } = useKeyboard.getState();
+  const field = currentField();
   if (!field) return;
   const selected = field.selectionStart !== field.selectionEnd;
   edit(field, (text, caret) => (selected ? { text, caret } : deleteToken(text, caret)));

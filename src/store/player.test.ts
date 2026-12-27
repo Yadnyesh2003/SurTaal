@@ -182,3 +182,24 @@ it('switches the lehra off when a new Sa cannot be loaded', async () => {
   await settle();
   expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: false, error: expect.stringMatching(/harmonium/) });
 });
+
+it('plays both when lehra is added while the tabla is still loading', async () => {
+  p().setComposition(piece());
+  const first = p().toggleVoice('tabla');
+  await Promise.all([first, p().toggleVoice('lehra')]);
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: true });
+});
+it('leaves the lehra on when the tabla is switched off while the lehra loads', async () => {
+  p().setComposition(piece());
+  await p().play('tabla');
+  const lehra = p().toggleVoice('lehra');
+  await Promise.all([lehra, p().toggleVoice('tabla')]);
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: false, lehraOn: true });
+});
+it('does not claim to play when the only voice is removed while loading', async () => {
+  p().setComposition(piece());
+  const playing = p().play('lehra');
+  p().update({ lehraId: null });
+  await playing;
+  expect(p().status).toBe('stopped');
+});

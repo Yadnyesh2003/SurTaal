@@ -44,3 +44,7 @@ it('toggles with Space, except inside a control', async () => {
   act(() => { fireEvent.keyDown(document.body, { code: 'Space' }); });
   expect(p().status).toBe('stopped');
 });
+it('does not flicker while Space is held', () => {
+  expect(fireEvent.keyDown(document.body, { code: 'Space', repeat: true })).toBe(false);
+  expect(p().status).toBe('stopped');
+});

@@ -7,6 +7,7 @@ import { LehraVoice, type PlayNote } from './lehraVoice';
 import { makeLoopable } from './loopBuffer';
 import { loadSamples } from './samples';
 import { TablaVoice, type PlaySample } from './tablaVoice';
+import TimerWorker from './timer.worker.ts?worker&inline';
 import { Transport } from './transport';
 
 export type VoiceId = 'tabla' | 'lehra';
@@ -214,15 +215,23 @@ class Engine {
   }
 }
 
+/** Ticks every 25 ms. The worker is part of the main script, so it needs no connection. */
 function startTimer(tick: () => void): () => void {
-  if (typeof Worker === 'undefined') {
-    const id = setInterval(tick, 25);
-    return () => clearInterval(id);
+  let fallback: ReturnType<typeof setInterval> | undefined;
+  const useInterval = () => { fallback ??= setInterval(tick, 25); };
+  let worker: Worker | undefined;
+  try {
+    worker = new TimerWorker();
+    worker.onmessage = tick;
+    worker.onerror = useInterval;
+    worker.postMessage('start');
+  } catch {
+    useInterval();
   }
-  const worker = new Worker(new URL('./timer.worker.ts', import.meta.url), { type: 'module' });
-  worker.onmessage = tick;
-  worker.postMessage('start');
-  return () => worker.terminate();
+  return () => {
+    clearInterval(fallback);
+    worker?.terminate();
+  };
 }
 
 export const engine = new Engine();

@@ -54,6 +54,8 @@ type Edit = { text: string; caret: number };
 export function insertToken(text: string, caret: number, token: string): Edit {
   let before = text.slice(0, caret);
   let after = text.slice(caret);
+  const inBracket = before.lastIndexOf('[') > before.lastIndexOf(']');
+  if (inBracket && token.length > 1) token = token.replace(/[[\]]/g, '');
   if (token === ']') before = before.replace(/ +$/, '');
   else if (before && !/[\s[]$/.test(before)) before += ' ';
   const added = token === '[' ? '[' : `${token} `;
