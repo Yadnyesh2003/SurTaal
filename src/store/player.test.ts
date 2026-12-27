@@ -127,7 +127,7 @@ it('has no lehra for a length that none fits', async () => {
   expect(p()).toMatchObject({ status: 'stopped', error: 'There is no lehra for this taal yet.' });
 });
 it('keeps the tabla playing when the harmonium cannot load', async () => {
-  audio.failing.add('h50');
+  audio.failing.add('h57');
   p().setComposition(piece());
   await p().play('tabla');
   await p().toggleVoice('lehra');
@@ -147,4 +147,38 @@ it('uses the saved lehra when it fits the taal', () => {
   expect(p().settings.lehraId).toBe('lehra-16');
   p().setComposition(piece(MUKH, { lehraId: 'lehra-7' }));
   expect(p().settings.lehraId).toBe('lehra-16');
+});
+
+const reeds = () => new Set(audio.started.flatMap((s) => s.url.match(/h\d\d/) ?? []));
+const settle = () => new Promise((r) => setTimeout(r, 30));
+it('loads only the harmonium keys that the lehra needs', async () => {
+  p().setComposition(piece());
+  await p().play('lehra');
+  expect(audio.fetches.filter((u) => /h\d\d/.test(u))).toHaveLength(8);
+});
+it('changes Sa while playing, once its sounds are there', async () => {
+  p().setComposition(piece());
+  await p().play('lehra');
+  expect(reeds()).toEqual(new Set(['h61']));
+  p().update({ saOffset: 3 });
+  p().update({ saOffset: 4 });
+  await settle();
+  expect([...reeds()].at(-1)).toBe('h64');
+  expect(reeds().has('h63')).toBe(false);
+  expect(p()).toMatchObject({ status: 'playing', busy: false });
+});
+it('uses the newest Sa when it changes during loading', async () => {
+  p().setComposition(piece());
+  const playing = p().play('lehra');
+  p().update({ saOffset: 5 });
+  await playing;
+  expect(reeds()).toEqual(new Set(['h65']));
+});
+it('switches the lehra off when a new Sa cannot be loaded', async () => {
+  p().setComposition(piece());
+  await p().play('both');
+  audio.failing.add('h65');
+  p().update({ saOffset: 5 });
+  await settle();
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: false, error: expect.stringMatching(/harmonium/) });
 });

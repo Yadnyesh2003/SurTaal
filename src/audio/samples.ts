@@ -1,26 +1,32 @@
 type SampleSet = 'tabla' | 'harmonium';
 
-const FILES: Record<SampleSet, Record<string, string>> = {
-  tabla: import.meta.glob<string>('/assets/tabla-v1/*.mp3', { eager: true, query: '?url', import: 'default' }),
-  harmonium: import.meta.glob<string>('/assets/harmonium-v1/*.mp3', { eager: true, query: '?url', import: 'default' }),
+const byName = (files: Record<string, string>) =>
+  Object.fromEntries(Object.entries(files).map(([path, url]) => [path.match(/([^/]+)\.mp3$/)![1], url]));
+
+const URLS: Record<SampleSet, Record<string, string>> = {
+  tabla: byName(import.meta.glob('/assets/tabla-v1/*.mp3', { eager: true, query: '?url', import: 'default' })),
+  harmonium: byName(import.meta.glob('/assets/harmonium-v1/*.mp3', { eager: true, query: '?url', import: 'default' })),
 };
 
-const cache = new Map<SampleSet, Promise<Map<string, AudioBuffer>>>();
+const cache = new Map<string, Promise<AudioBuffer>>();
 
-/** Loads a whole set once. A failed load is forgotten, so it can be tried again. */
-export function loadSamples(ctx: BaseAudioContext, set: SampleSet): Promise<Map<string, AudioBuffer>> {
-  let loading = cache.get(set);
+function loadOne(ctx: BaseAudioContext, url: string): Promise<AudioBuffer> {
+  let loading = cache.get(url);
   if (!loading) {
-    loading = Promise.all(
-      Object.entries(FILES[set]).map(async ([path, url]) => {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`${path}: ${response.status}`);
-        const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
-        return [path.match(/([^/]+)\.mp3$/)![1], buffer] as const;
-      }),
-    ).then((entries) => new Map(entries));
-    loading.catch(() => cache.delete(set));
-    cache.set(set, loading);
+    loading = (async () => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`${url}: ${response.status}`);
+      return ctx.decodeAudioData(await response.arrayBuffer());
+    })();
+    loading.catch(() => cache.delete(url)); // so that it can be tried again
+    cache.set(url, loading);
   }
   return loading;
+}
+
+/** Loads each sample once. `names` defaults to the whole set. */
+export async function loadSamples(
+  ctx: BaseAudioContext, set: SampleSet, names: Iterable<string> = Object.keys(URLS[set]),
+): Promise<Map<string, AudioBuffer>> {
+  return new Map(await Promise.all([...names].map(async (name) => [name, await loadOne(ctx, URLS[set][name])] as const)));
 }

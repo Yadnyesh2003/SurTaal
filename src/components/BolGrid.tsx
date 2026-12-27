@@ -18,6 +18,8 @@ export const BolGrid = memo(function BolGrid({ section, taal, onCellClick, selec
   const rows = Array.from({ length: Math.ceil(cells.length / taal.matras) }, (_, r) => r * taal.matras);
 
   const box = (cell: Cell, index: number) => {
+    const matra = (index % taal.matras) + 1;
+    const bols = cell.strokes.map((s) => s ?? 'S').join(' ');
     const isRest = cell.strokes.every((s) => s === null);
     const props = {
       'data-cell': `${section.id}:${index}`,
@@ -26,12 +28,13 @@ export const BolGrid = memo(function BolGrid({ section, taal, onCellClick, selec
     };
     const content = (
       <>
-        <span className={styles.matra}><span className="sr-only">Matra </span>{(index % taal.matras) + 1}<span className="sr-only">, </span></span>
-        <span className={styles.bols} data-strokes={cell.strokes.length}>{cell.strokes.map((s) => s ?? 'S').join(' ')}</span>
+        <span className="sr-only">{`Matra ${matra}, ${bols}`}</span>
+        <span className={styles.matra} aria-hidden="true">{matra}</span>
+        <span className={styles.bols} aria-hidden="true" data-strokes={cell.strokes.length}>{bols}</span>
       </>
     );
     return onCellClick && index < phrase.length
-      ? <button key={index} type="button" aria-label={`Matra ${(index % taal.matras) + 1}, ${cell.strokes.map((x) => x ?? 'S').join(' ')}`} {...props} onClick={() => onCellClick(index)}>{content}</button>
+      ? <button key={index} type="button" {...props} onClick={() => onCellClick(index)}>{content}</button>
       : <div key={index} {...props}>{content}</div>;
   };
 

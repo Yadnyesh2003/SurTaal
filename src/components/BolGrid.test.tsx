@@ -16,14 +16,14 @@ it('shows one avartan with its vibhags', () => {
     ['Vibhag 1, sam', 'Vibhag 2, tali 2', 'Vibhag 3, khali', 'Vibhag 4, tali 3']);
   expect(within(screen.getAllByRole('group')[2]).getAllByText('ta')).toHaveLength(2);
   expect(c.querySelectorAll('[data-cell]')).toHaveLength(16);
-  expect(c.querySelector('[data-cell="s:2"]')!.textContent).toBe('Matra 3, ti');
+  expect(c.querySelector('[data-cell="s:2"] .sr-only')!.textContent).toBe('Matra 3, ti');
 });
 it('starts a new row for each avartan', () => {
   const c = draw(section(VARIATION));
   expect(c.querySelectorAll('[data-row]')).toHaveLength(2);
   expect(c.querySelector('[data-cell="s:16"]')!.textContent).toContain('Matra 1');
 });
-it('names rests', () => expect(draw(section('[S dha]')).querySelector('[data-cell="s:0"]')!.textContent).toBe('Matra 1, S dha'));
+it('names rests', () => expect(draw(section('[S dha]')).querySelector('[data-cell="s:0"] .sr-only')!.textContent).toBe('Matra 1, S dha'));
 it('says when there is nothing yet', () => {
   draw(section(''));
   expect(screen.getByText('No bols yet')).toBeTruthy();

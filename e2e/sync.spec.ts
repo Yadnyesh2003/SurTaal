@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 
 type Sound = { when: number; at: number; loop: boolean; cancelled: boolean };
 
+test.skip(({ browserName }) => browserName === 'webkit' && process.platform === 'win32', 'This WebKit build has no Web Audio');
+
 test('lehra joins the tabla in time and stays with it through tempo changes', async ({ page }) => {
   await page.addInitScript(() => {
     const sounds: Sound[] = ((window as unknown as { sounds: Sound[] }).sounds = []);
@@ -49,5 +51,6 @@ test('lehra joins the tabla in time and stays with it through tempo changes', as
   }
   const onBeat = lehra.filter((when) => tabla.some((t) => Math.abs(t - when) < 1e-6));
   expect(onBeat.length / lehra.length).toBeGreaterThan(0.5);
-  expect(sounds.every((s) => s.when >= s.at - 0.005)).toBe(true); // nothing was scheduled late
+  const late = sounds.map((s) => s.at - s.when).filter((x) => x > 0.005);
+  expect(late).toEqual([]);
 });

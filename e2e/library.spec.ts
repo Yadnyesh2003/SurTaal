@@ -47,7 +47,7 @@ test('the mukh can be written with laptop keys, or by touch on a phone', async (
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByLabel('Dohra bols').focus();
   for (const key of ['[ open beat, key [', 'Dha, key Q', 'S pause, key S', '] close beat, key ]', 'Tirakita, key 1'])
-    await page.getByRole('button', { name: key, exact: true }).click();
+    await page.getByRole('button', { name: key }).click();
   await expect(page.getByLabel('Dohra bols')).toHaveValue('[dha S] [ti ra ke te] ');
   await expect(page.getByLabel('Dohra bols')).toBeInViewport();
 });

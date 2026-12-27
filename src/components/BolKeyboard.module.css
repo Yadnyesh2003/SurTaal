@@ -18,6 +18,7 @@
 .group h3 { font-size: var(--font-md); color: var(--text-muted); }
 .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-1); }
 .key {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;

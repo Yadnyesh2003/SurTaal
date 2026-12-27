@@ -81,6 +81,30 @@ export const usePlayer = create<Player>((set, get) => {
     }
   };
 
+  const silenceLehra = () => {
+    if (!get().tablaOn) return get().stop();
+    engine.setVoice('lehra', false);
+    set({ lehraOn: false, busy: false });
+  };
+
+  /** Hands the chosen lehra and Sa to the engine. A playing lehra carries on until the new sounds are loaded. */
+  const changeLehra = async () => {
+    const { lehraId, saOffset } = get().settings;
+    const lehra = LEHRAS.find((l) => l.id === lehraId) ?? null;
+    if (get().lehraOn && lehra) {
+      set({ busy: true });
+      const ok = await engine.prepareLehra(lehra, saOffset).then(() => true, () => false);
+      const now = get().settings;
+      if (now.lehraId !== lehraId || now.saOffset !== saOffset) return; // a newer change takes over
+      set({ busy: false });
+      if (!ok && get().lehraOn) {
+        silenceLehra();
+        set({ error: LOAD_ERROR.lehra });
+      }
+    }
+    engine.setLehra(lehra, saOffset);
+  };
+
   return {
     settings: { bpm: 80, layMode: '1', avartansPerLay: 2, surCents: 0, saOffset: 1, tablaVol: 0.9, lehraVol: 0.6, lehraId: null },
     status: 'stopped',
@@ -121,13 +145,8 @@ export const usePlayer = create<Player>((set, get) => {
       engine.setSur(s.surCents);
       engine.setVolume('tabla', s.tablaVol);
       engine.setVolume('lehra', s.lehraVol);
-      if (s.lehraId !== before.lehraId || s.saOffset !== before.saOffset)
-        engine.setLehra(LEHRAS.find((l) => l.id === s.lehraId) ?? null, s.saOffset);
-      if (s.lehraId === null && get().lehraOn) {
-        if (!get().tablaOn) return get().stop();
-        engine.setVoice('lehra', false);
-        set({ lehraOn: false });
-      }
+      if (s.lehraId !== before.lehraId || s.saOffset !== before.saOffset) void changeLehra();
+      if (s.lehraId === null && get().lehraOn) silenceLehra();
     },
 
     setLoop(sectionId) {
@@ -150,8 +169,11 @@ export const usePlayer = create<Player>((set, get) => {
       set({ error: null, busy: true });
       for (const voice of ['tabla', 'lehra'] as const) {
         if (!(voice === 'tabla' ? tablaOn : lehraOn)) continue;
-        const ok = await load(voice);
-        if (mine !== request) return;
+        let ok: boolean;
+        do {
+          ok = await load(voice);
+          if (mine !== request) return;
+        } while (ok && voice === 'lehra' && !engine.lehraReady()); // Sa or lehra changed while loading
         if (ok) continue;
         problem = LOAD_ERROR[voice];
         if (voice === 'lehra' && tablaOn) lehraOn = false;

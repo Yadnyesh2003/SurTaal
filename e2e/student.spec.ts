@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+test.skip(({ browserName }) => browserName === 'webkit' && process.platform === 'win32', 'This WebKit build has no Web Audio');
+
 test('a student plays what the instructor saved in another tab', async ({ page, context }) => {
   const student = await context.newPage();
   await student.goto('/#/student');

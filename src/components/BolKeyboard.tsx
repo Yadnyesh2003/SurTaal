@@ -63,9 +63,10 @@ export function BolKeyboard() {
             <h3>{title}</h3>
             <div className={styles.keys}>
               {KEYMAP.filter((k) => k.group === group).map((k) => (
-                <button key={k.key} type="button" className={styles.key} aria-label={`${k.label}, key ${k.key.toUpperCase()}`} {...press(() => pressBolKey(k))}>
-                  <span className={styles.name}>{k.label}</span>
-                  <kbd>{k.key.toUpperCase()}</kbd>
+                <button key={k.key} type="button" className={styles.key} {...press(() => pressBolKey(k))}>
+                  <span className="sr-only">{`${k.label}, key ${k.key.toUpperCase()}`}</span>
+                  <span aria-hidden="true">{k.label}</span>
+                  <kbd aria-hidden="true">{k.key.toUpperCase()}</kbd>
                   {group === 'compound' && <span className={styles.strokes}>{k.insert}</span>}
                 </button>
               ))}

@@ -1,6 +1,6 @@
 import { resolveBol } from '../domain/bols';
 import type { LayMode } from '../domain/composition';
-import { harmoniumKey, type Lehra } from '../domain/lehra';
+import { harmoniumKey, parseLehra, type Lehra } from '../domain/lehra';
 import type { Taal } from '../domain/taals';
 import type { CellRef, Timeline } from '../domain/timeline';
 import { LehraVoice, type PlayNote } from './lehraVoice';
@@ -19,6 +19,8 @@ const LOOP_FADE = 0.25;
 const ATTACK = 0.02;
 const RELEASE = 0.06;
 
+const keysOf = (lehra: Lehra | null, saOffset: number) =>
+  new Set(lehra ? parseLehra(lehra.notation).map((n) => harmoniumKey(n.swara, n.octave, saOffset)) : []);
 const rateOf = (cents: number) => 2 ** (cents / 1200);
 
 /** The only place that touches the browser's audio system. */
@@ -29,6 +31,7 @@ class Engine {
   private tablaSamples = new Map<string, AudioBuffer>();
   private harmonium = new Map<string, AudioBuffer>();
   private reeds = new Set<AudioBufferSourceNode>();
+  private lehraNow: Lehra | null = null;
   private saOffset = 1;
   private matras = 16;
   private stopTimer: (() => void) | null = null;
@@ -109,17 +112,26 @@ class Engine {
   async prepare(voice: VoiceId): Promise<void> {
     const ctx = this.context();
     if (voice === 'tabla') this.tablaSamples = await loadSamples(ctx, 'tabla');
-    else if (this.harmonium.size === 0) {
-      const samples = await loadSamples(ctx, 'harmonium');
-      if (this.harmonium.size > 0) return;
-      for (const buffer of samples.values())
-        for (let c = 0; c < buffer.numberOfChannels; c++) {
-          const data = buffer.getChannelData(c);
-          const rate = buffer.sampleRate;
-          data.set(makeLoopable(data, LOOP_START * rate, (buffer.duration - LOOP_TAIL) * rate, LOOP_FADE * rate));
-        }
-      this.harmonium = samples;
+    else await this.prepareLehra(this.lehraNow, this.saOffset);
+  }
+
+  /** Loads the keys this lehra needs in this Sa. */
+  async prepareLehra(lehra: Lehra | null, saOffset: number): Promise<void> {
+    const samples = await loadSamples(this.context(), 'harmonium', keysOf(lehra, saOffset));
+    for (const [key, buffer] of samples) {
+      if (this.harmonium.has(key)) continue;
+      const rate = buffer.sampleRate;
+      for (let c = 0; c < buffer.numberOfChannels; c++) {
+        const data = buffer.getChannelData(c);
+        data.set(makeLoopable(data, LOOP_START * rate, (buffer.duration - LOOP_TAIL) * rate, LOOP_FADE * rate));
+      }
+      this.harmonium.set(key, buffer);
     }
+  }
+
+  /** Whether everything the current lehra needs has been loaded. */
+  lehraReady(): boolean {
+    return [...keysOf(this.lehraNow, this.saOffset)].every((key) => this.harmonium.has(key));
   }
 
   start(bpm: number, voices: Record<VoiceId, boolean>): void {
@@ -141,11 +153,12 @@ class Engine {
     this.transport.setEnabled(id, on);
   }
 
-  /** While playing, the new lehra or Sa is heard at once, from the same matra. */
+  /** While playing, call prepareLehra first. The change is then heard at once, from the same matra. */
   setLehra(lehra: Lehra | null, saOffset: number): void {
     const was = this.transport.isEnabled('lehra');
     this.transport.setEnabled('lehra', false);
     this.lehra.setLehra(lehra);
+    this.lehraNow = lehra;
     this.saOffset = saOffset;
     this.transport.setEnabled('lehra', was);
   }
