@@ -28,11 +28,11 @@ it('applies the defaults of a new item', () => {
 });
 it('keeps settings within limits', () => {
   p().update({ bpm: 900 });
-  expect(p().settings.bpm).toBe(300);
+  expect(p().settings.bpm).toBe(450);
   p().update({ bpm: 1, avartansPerLay: 0, surCents: 5000 });
-  expect(p().settings).toMatchObject({ bpm: 20, avartansPerLay: 1, surCents: 600 });
+  expect(p().settings).toMatchObject({ bpm: 30, avartansPerLay: 1, surCents: 600 });
   p().update({ bpm: NaN });
-  expect(p().settings.bpm).toBe(20);
+  expect(p().settings.bpm).toBe(30);
 });
 it('plays the tabla', async () => {
   p().setComposition(piece());
@@ -215,4 +215,41 @@ it('names what is loading, and Retry brings the lehra back beside the tabla', as
   audio.failing.clear();
   await p().play(p().retry!);
   expect(p()).toMatchObject({ lehraOn: true, error: null, retry: null });
+});
+
+const playOut = async (seconds: number) => {
+  // The timer runs on real time; the fake audio clock is moved by hand.
+  for (let i = 0; i < seconds * 10; i++) {
+    audio.time += 0.1;
+    engine.tick();
+  }
+};
+it('stops tabla and lehra once the avartans are complete', async () => {
+  p().setComposition(piece(MUKH, { bpm: 240, lay: 'auto-1-2', avartansPerLay: 2 }));
+  await p().play('both');
+  await playOut(11); // 32 + 16 matras at 4 a second take 12 seconds
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: true });
+  await playOut(1.5);
+  expect(p()).toMatchObject({ status: 'stopped', tablaOn: false, lehraOn: false });
+  expect(audio.started.filter((s) => s.loop).every((s) => s.stoppedAt !== null && s.stoppedAt < 12.5)).toBe(true);
+  await p().play('tabla');
+  expect(p().status).toBe('playing');
+});
+it('keeps going while a part is looped, and a lehra alone never ends', async () => {
+  const c = piece(MUKH, { bpm: 240, avartansPerLay: 1 });
+  p().setComposition(c);
+  p().setLoop(c.sections[0].id);
+  await p().play('both');
+  await playOut(30);
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: true });
+  p().setLoop(null);
+  await playOut(5);
+  expect(p().status).toBe('stopped');
+  await p().play('lehra');
+  await playOut(30);
+  expect(p().status).toBe('playing');
+  await p().toggleVoice('tabla');
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true });
+  await playOut(5);
+  expect(p().status).toBe('stopped');
 });

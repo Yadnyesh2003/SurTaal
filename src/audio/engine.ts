@@ -37,7 +37,17 @@ class Engine {
   private matras = 16;
   private stopTimer: (() => void) | null = null;
 
-  private transport = new Transport(() => this.ctx?.currentTime ?? 0);
+  /** Called when the tabla has played everything and playback has stopped. */
+  onEnd = () => {};
+
+  private transport: Transport = new Transport(
+    () => this.ctx?.currentTime ?? 0,
+    () => (this.transport.isEnabled('tabla') ? this.tabla.end() : null),
+    () => {
+      this.stop();
+      this.onEnd();
+    },
+  );
   private playTabla: PlaySample = (key, when, gain, detune) => {
     const source = this.ctx!.createBufferSource();
     source.buffer = this.tablaSamples.get(key)!;
@@ -137,11 +147,15 @@ class Engine {
 
   start(bpm: number, voices: Record<VoiceId, boolean>): void {
     this.stop();
-    this.tabla.reset();
+    this.tabla.begin();
     this.transport.setEnabled('tabla', voices.tabla);
     this.transport.setEnabled('lehra', voices.lehra);
     this.transport.start(bpm);
-    this.stopTimer = startTimer(() => this.transport.tick());
+    this.stopTimer = startTimer(() => this.tick());
+  }
+
+  tick(): void {
+    this.transport.tick();
   }
 
   stop(): void {
@@ -151,6 +165,7 @@ class Engine {
   }
 
   setVoice(id: VoiceId, on: boolean): void {
+    if (id === 'tabla' && on && !this.transport.isEnabled('tabla')) this.tabla.begin();
     this.transport.setEnabled(id, on);
   }
 
@@ -164,10 +179,11 @@ class Engine {
     this.transport.setEnabled('lehra', was);
   }
 
-  setTimeline(taal: Taal, timeline: Timeline): void {
+  /** A looped timeline repeats until stopped. Any other is played as often as setLay says, then everything stops. */
+  setTimeline(taal: Taal, timeline: Timeline, loop: boolean): void {
     this.matras = taal.matras;
     this.tabla.setAccents(taal);
-    this.tabla.setTimeline(timeline);
+    this.tabla.setTimeline(timeline, loop);
     this.transport.refresh('tabla');
   }
 

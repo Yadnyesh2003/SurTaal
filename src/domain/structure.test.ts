@@ -57,7 +57,7 @@ it.each([[17, 'Lands on sam'], [33, 'Lands on sam'], [14, 'Ends on matra 14'], [
 describe('parseComposition', () => {
   const good = {
     schemaVersion: 1, id: 'x', name: 'Tite', type: 'kayda', taalId: 'teentaal',
-    defaults: { bpm: 80, lay: '1', avartansPerLay: 2 },
+    defaults: { bpm: 100, lay: '1', avartansPerLay: 2 },
     sections: [
       { id: 'm', kind: 'mukh', title: 'Mukh', notation: MUKH },
       { id: 'd', kind: 'dohra', title: 'Dohra', notation: DOHRA },
@@ -90,4 +90,9 @@ describe('parseComposition', () => {
     expect(taalOf(createComposition('theka', customTaal(11), 'N')).vibhags).toEqual([4, 4, 3]);
     expect(taalOf(createComposition('theka', TAALS.rupak, 'N'))).toBe(TAALS.rupak);
   });
+});
+
+it('still opens items saved at 20 BPM, the earlier minimum', () => {
+  const c = createComposition('kayda', TAALS.teentaal, 'Slow');
+  expect(parseComposition({ ...c, defaults: { ...c.defaults, bpm: 20 } }).ok).toBe(true);
 });

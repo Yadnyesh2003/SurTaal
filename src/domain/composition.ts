@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MAX_MATRAS, MIN_MATRAS, TAALS, type Taal, type TaalId } from './taals';
+import { MAX_BPM } from './tempo';
 
 export type LayMode = '1' | '2' | '4' | 'auto-1-2' | 'auto-1-2-4';
 export type SectionKind = 'theka' | 'variation' | 'mukh' | 'dohra' | 'palta' | 'tihai' | 'leadIn' | 'chakradhar' | 'part';
@@ -25,8 +26,8 @@ export type Composition = {
   sections: Section[];
 };
 
-export const MIN_BPM = 20;
-export const MAX_BPM = 300;
+/** Lower than the slowest tempo offered, so that items saved with the earlier limit still open. */
+const MIN_SAVED_BPM = 20;
 export const MAX_AVARTANS_PER_LAY = 64;
 
 /** density: strokes per box suggested to the writer. What is typed decides what plays. */
@@ -82,7 +83,7 @@ export const compositionSchema = z
     taalId: z.enum([...(Object.keys(TAALS) as [TaalId, ...TaalId[]]), 'custom']),
     customTaal: customTaalSchema.optional(),
     defaults: z.object({
-      bpm: z.number().min(MIN_BPM).max(MAX_BPM),
+      bpm: z.number().min(MIN_SAVED_BPM).max(MAX_BPM),
       lay: z.enum(['1', '2', '4', 'auto-1-2', 'auto-1-2-4']),
       avartansPerLay: z.number().int().min(1).max(MAX_AVARTANS_PER_LAY),
       lehraId: z.string().optional(),

@@ -24,12 +24,13 @@ test('lehra joins the tabla in time and stays with it through tempo changes', as
   await page.goto('/#/student');
   await page.getByLabel('Composition').selectOption({ label: 'Teentaal Theka' });
   await page.getByRole('button', { name: 'Ati drut' }).click();
+  await page.getByRole('button', { name: 'Loop Theka' }).click(); // or it would end by itself
   await page.getByRole('button', { name: 'Play Tabla', exact: true }).click();
   await page.waitForTimeout(700);
   await page.getByRole('button', { name: 'Play Lehra', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Play Both' })).toHaveAttribute('aria-pressed', 'true');
   const slider = page.getByRole('slider', { name: 'BPM' });
-  for (const bpm of [180, 90, 300, 40, 240]) {
+  for (const bpm of [180, 90, 450, 40, 240]) {
     await slider.fill(String(bpm));
     await page.waitForTimeout(900);
   }

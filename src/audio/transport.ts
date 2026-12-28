@@ -27,7 +27,8 @@ export class Transport {
   private clock: Clock | null = null;
   private tracks = new Map<string, Track>();
 
-  constructor(private now: () => number) {}
+  /** `endAt` gives the matra at which everything stops by itself, or null. */
+  constructor(private now: () => number, private endAt: () => number | null = () => null, private onEnd: () => void = () => {}) {}
 
   addVoice(id: string, voice: Voice): void {
     this.tracks.set(id, { voice, enabled: false, scheduledUntil: 0, pending: [] });
@@ -73,6 +74,12 @@ export class Transport {
 
   tick(): void {
     const now = this.now();
+    const end = this.endAt();
+    if (this.clock && end !== null && this.clock.matraAt(now) >= end) {
+      this.stop();
+      this.onEnd();
+      return;
+    }
     for (const track of this.tracks.values()) this.schedule(track, now);
   }
 
@@ -105,7 +112,7 @@ export class Transport {
       track.voice.silence(now);
       track.voice.join?.(position, now);
     }
-    const until = this.clock.matraAt(now + LOOKAHEAD);
+    const until = Math.min(this.clock.matraAt(now + LOOKAHEAD), this.endAt() ?? Infinity);
     if (until <= track.scheduledUntil) return;
     for (const event of track.voice.eventsBetween(track.scheduledUntil, until)) {
       const when = Math.max(now, this.clock.timeAt(event.matra));

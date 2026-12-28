@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { engine, type VoiceId } from '../audio/engine';
-import { MAX_AVARTANS_PER_LAY, MAX_BPM, MIN_BPM, taalOf, type Composition, type LayMode } from '../domain/composition';
+import { MAX_AVARTANS_PER_LAY, taalOf, type Composition, type LayMode } from '../domain/composition';
 import { lehrasFor, type Lehra } from '../domain/lehra';
+import { DEFAULT_BPM, MAX_BPM, MIN_BPM } from '../domain/tempo';
 import { buildTimeline } from '../domain/timeline';
 import { LEHRAS } from './lehras';
 
@@ -73,7 +74,7 @@ export const usePlayer = create<Player>((set, get) => {
     if (!current) return;
     const timeline = buildTimeline(current, get().loopSectionId);
     boxes = timeline.cells.length;
-    engine.setTimeline(taalOf(current), timeline);
+    engine.setTimeline(taalOf(current), timeline, get().loopSectionId !== null);
   };
 
   const load = async (voice: VoiceId): Promise<boolean> => {
@@ -112,8 +113,10 @@ export const usePlayer = create<Player>((set, get) => {
     engine.setLehra(lehra, saOffset);
   };
 
+  engine.onEnd = () => get().stop();
+
   return {
-    settings: { bpm: 80, layMode: '1', avartansPerLay: 2, surCents: 0, saOffset: 1, tablaVol: 0.9, lehraVol: 0.6, lehraId: null },
+    settings: { bpm: DEFAULT_BPM, layMode: '1', avartansPerLay: 2, surCents: 0, saOffset: 1, tablaVol: 0.9, lehraVol: 0.6, lehraId: null },
     status: 'stopped',
     tablaOn: false,
     lehraOn: false,

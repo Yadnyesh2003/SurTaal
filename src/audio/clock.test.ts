@@ -12,17 +12,17 @@ it('keeps its place when the tempo changes', () => {
 });
 
 it('steps through the lays on sam', () => {
-  expect(planLay('auto-1-2-4', 2, 16, 16, 0, 0)).toEqual([
+  expect(planLay('auto-1-2-4', 2, 16, 16, 0, 0).segments).toEqual([
     { startMatra: 0, startCell: 0, lay: 1 },
     { startMatra: 32, startCell: 32, lay: 2 },
     { startMatra: 48, startCell: 64, lay: 4 },
   ]);
 });
 it('extends a fast lay to whole avartans', () =>
-  expect(planLay('auto-1-2-4', 1, 16, 16, 0, 0).map((s) => s.startMatra)).toEqual([0, 16, 32]));
+  expect(planLay('auto-1-2-4', 1, 16, 16, 0, 0).segments.map((s) => s.startMatra)).toEqual([0, 16, 32]));
 it('can start later in the piece', () =>
-  expect(planLay('2', 1, 48, 16, 16, 20)).toEqual([{ startMatra: 16, startCell: 20, lay: 2 }]));
+  expect(planLay('2', 1, 48, 16, 16, 20).segments).toEqual([{ startMatra: 16, startCell: 20, lay: 2 }]));
 it('finds the lay in force', () => {
-  const plan = planLay('auto-1-2', 2, 16, 16, 0, 0);
+  const plan = planLay('auto-1-2', 2, 16, 16, 0, 0).segments;
   expect([0, 31.9, 32, 500].map((m) => segmentAt(plan, m).lay)).toEqual([1, 1, 2, 2]);
 });

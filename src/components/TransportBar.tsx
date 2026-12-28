@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { MAX_BPM, MIN_BPM, type LayMode } from '../domain/composition';
+import type { LayMode } from '../domain/composition';
+import { MAX_BPM, MIN_BPM, TEMPOS, tempoAt } from '../domain/tempo';
 import { usePlayhead } from '../hooks/usePlayhead';
 import { usePlayer } from '../store/player';
 import type { Playhead } from '../audio/engine';
@@ -7,7 +8,6 @@ import { Icon } from './Icon';
 import { NumberField } from './NumberField';
 import styles from './TransportBar.module.css';
 
-const TEMPOS = [['Vilambit', 40], ['Madhya', 80], ['Drut', 160], ['Ati drut', 240]] as const;
 const LAYS: [LayMode, string][] = [
   ['1', 'Thah (1x)'],
   ['2', 'Dugun (2x)'],
@@ -74,8 +74,8 @@ export function TransportBar({ taalControl }: { taalControl?: ReactNode }) {
         }}
       >
         <div className={styles.presets} role="group" aria-label="Tempo presets">
-          {TEMPOS.map(([name, bpm]) => (
-            <button key={name} type="button" className="btn" aria-pressed={s.bpm === bpm} onClick={() => update({ bpm })}>{name}</button>
+          {TEMPOS.map(({ name, start }) => (
+            <button key={name} type="button" className="btn" aria-pressed={tempoAt(s.bpm).name === name} onClick={() => update({ bpm: start })}>{name}</button>
           ))}
         </div>
         <div className={styles.settings}>

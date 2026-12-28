@@ -30,7 +30,7 @@ it('sets the tempo from the slider, the field and the presets', async () => {
   await user.clear(field);
   await user.type(field, '95{Enter}');
   expect(p().settings.bpm).toBe(95);
-  for (const [name, bpm] of [['Vilambit', 40], ['Madhya', 80], ['Drut', 160], ['Ati drut', 240]] as const) {
+  for (const [name, bpm] of [['Vilambit', 45], ['Madhya', 100], ['Drut', 200], ['Ati drut', 360]] as const) {
     await user.click(screen.getByRole('button', { name }));
     expect(p().settings.bpm).toBe(bpm);
   }
@@ -53,6 +53,16 @@ it('explains a tempo that is out of range', async () => {
   const field = screen.getByRole('spinbutton', { name: 'BPM value' });
   await user.clear(field);
   await user.type(field, '999{Enter}');
-  expect(p().settings.bpm).toBe(300);
-  expect(screen.getByText('Use 20 to 300')).toBeTruthy();
+  expect(p().settings.bpm).toBe(450);
+  expect(screen.getByText('Use 30 to 450')).toBeTruthy();
+});
+it('opens in madhya, and the marked tempo follows the BPM', () => {
+  const marked = () => ['Vilambit', 'Madhya', 'Drut', 'Ati drut'].filter((name) => screen.getByRole('button', { name }).getAttribute('aria-pressed') === 'true');
+  act(() => p().setComposition(PRESETS.find((c) => c.taalId === 'dadra')!));
+  expect(p().settings.bpm).toBe(100);
+  expect(marked()).toEqual(['Madhya']);
+  for (const [bpm, name] of [[59, 'Vilambit'], [60, 'Madhya'], [175, 'Drut'], [320, 'Ati drut'], [159, 'Madhya']] as const) {
+    fireEvent.change(screen.getByRole('slider', { name: 'BPM' }), { target: { value: String(bpm) } });
+    expect(marked()).toEqual([name]);
+  }
 });
