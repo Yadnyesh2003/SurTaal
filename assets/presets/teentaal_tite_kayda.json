@@ -1,13 +1,14 @@
 {
   "schemaVersion": 1,
-  "id": "default-teentaal-tite-kayda",
+  "id": "51286599-30dd-448a-bc3a-182baf40d3fd",
   "name": "Teentaal Tite Kayda",
   "type": "kayda",
   "taalId": "teentaal",
   "defaults": {
     "bpm": 80,
     "lay": "1",
-    "avartansPerLay": 2
+    "avartansPerLay": 2,
+    "lehraId": "lehra-16"
   },
   "sections": [
     {
@@ -20,19 +21,49 @@
       "id": "dohra",
       "kind": "dohra",
       "title": "Dohra",
-      "notation": "| [dha dha] [ti ta] [dha dha] [dhin na] | [dha dha] [ti te] [dha dha] [tin na] | [ta ta] [ti te] [ta ta] [tin na] | [dha dha] [ti te] [dha dha] [dhin na] |"
+      "notation": "| [dha dha] [ti te] [dha dha] [dhin na] | [dha dha] [ti te] [dha dha] [tin na] | [ta ta] [ti te] [ta ta] [tin na] | [dha dha] [ti te] [dha dha] [dhin na] |"
     },
     {
       "id": "palta-1",
       "kind": "palta",
       "title": "Palta 1",
-      "notation": "| [dha dha] [S dha] [ti te] [dha dha] | [dha dha] [ti ta] [dha dha] [tin na] | [ta ta] [S ta] [ti te] [ta ta] | [dha dha] [ti te] [dha dha] [tin na] |"
+      "notation": "| [dha dha] [ti te] [dha dha] [ti te] | [dha dha] [ti te] [dha dha] [tin na] | [ta ta] [ti te] [ta ta] [ti te] | [dha dha] [ti te] [dha dha] [dhin na] |"
+    },
+    {
+      "id": "028707c8-3173-47d2-b25f-1bed997a64ad",
+      "kind": "palta",
+      "title": "Palta 2",
+      "notation": "| [ti te] [ti te] [dha dha] [ti te] | [dha dha] [ti te] [dha dha] [tin na] | [ti te] [ti te] [ta ta] [ti te] | [dha dha] [ti te] [dha dha] [dhin na] | "
+    },
+    {
+      "id": "4ea43377-3bfb-4501-b7fe-a4b14e538e64",
+      "kind": "palta",
+      "title": "Palta 3",
+      "notation": "| [ti te] [ti te] [ti te] [dha dha] | [dha dha] [ti te] [dha dha] [tin na] | [ti te] [ti te]  [ti te] [ta ta] | [dha dha] [ti te] [dha dha] [dhin na] | "
+    },
+    {
+      "id": "d6632ab5-e336-4224-8bb1-190939f1be59",
+      "kind": "palta",
+      "title": "Palta 4",
+      "notation": "| [ti te] [dha dha] [tin na] [ti te]  | [dha dha] [ti te] [dha dha] [tin na] | [ti te] [ta ta] [tin na] [ti te]  | [dha dha] [ti te] [dha dha] [dhin na ] | "
+    },
+    {
+      "id": "12fdec80-c311-46b9-a598-00c7edd50603",
+      "kind": "palta",
+      "title": "Palta 5",
+      "notation": "| [ti te] [dha dha] [ti te] [dha dha] | [dha dha] [ti te] [dha dha] [tin na] | [ti te] [ta ta] [ tin na ] [ti te] | [dha dha] [ti te] [dha dha] [dhin na] | "
+    },
+    {
+      "id": "dcbb4e80-7310-4cc4-8809-a3c44f95ee79",
+      "kind": "palta",
+      "title": "Palta 6",
+      "notation": "| [dha dha] [S dha] [ti te] [dha dha] | [dha dha] [ti te] [dha dha] [tin na] | [ta ta] [S ta] [ti te] [ta ta] | [dha dha] [ti te] [dha dha] [tin na] |"
     },
     {
       "id": "tihai-1",
       "kind": "tihai",
       "title": "Tihai 1",
-      "notation": ""
+      "notation": "| [dha dha] [ti te] [dha dha] [tin na] | [dha S] S [dha dha] [ti te] | [dha dha] [tin na]  [dha S] S | [dha dha] [ti te] [dha dha] [tin na] | "
     }
   ]
 }
