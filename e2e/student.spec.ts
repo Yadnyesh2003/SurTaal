@@ -13,7 +13,7 @@ test('a student plays what the instructor saved in another tab', async ({ page, 
 
   await student.bringToFront();
   await student.getByLabel('Composition').selectOption({ label: 'Teentaal Tite Kayda copy' });
-  await student.getByRole('button', { name: 'Both' }).click();
+  await student.getByRole('button', { name: 'Play Both' }).click();
   const active = student.locator('[data-active]');
   await expect(active).toHaveAttribute('data-cell', 'mukh:0');
   await expect(active).toHaveAttribute('data-cell', 'mukh:2');

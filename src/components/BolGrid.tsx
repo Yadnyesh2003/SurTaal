@@ -7,7 +7,8 @@ import styles from './BolGrid.module.css';
 
 type Props = { section: Section; taal: Taal; onCellClick?: (index: number) => void; selectedIndex?: number | null };
 
-const markName = (mark: Mark) => (mark === 'X' ? 'sam' : mark === '0' ? 'khali' : `tali ${mark}`);
+const markName = (mark: Mark) => (mark === 'X' ? 'sam' : mark === '0' ? 'khali' : `taali ${mark}`);
+const markLabel = (mark: Mark) => (mark === 'X' ? 'Sam' : mark === '0' ? 'Khali' : 'Taali');
 
 export const BolGrid = memo(function BolGrid({ section, taal, onCellClick, selectedIndex }: Props) {
   const phrase = useMemo(() => parseSection(section, taal).cells, [section, taal]);
@@ -56,11 +57,12 @@ export const BolGrid = memo(function BolGrid({ section, taal, onCellClick, selec
               });
               return (
                 <div
-                  key={v} role="group" aria-label={`Vibhag ${v + 1}, ${markName(taal.marks[v])}`} data-vibhag data-wide={size > 2 || undefined}
+                  key={v} role="group" aria-label={`Vibhag ${v + 1}, ${markName(taal.marks[v])}`} data-vibhag data-mark={taal.marks[v]} data-wide={size > 2 || undefined}
                   className={styles.vibhag} style={{ '--beats': part.length } as React.CSSProperties}
                 >
                   <div className={styles.head}>
                     <span className={styles.mark} aria-hidden="true">{taal.marks[v]}</span>
+                    <span aria-hidden="true">{markLabel(taal.marks[v])}</span>
                     {marks.map((n) => <span key={n} className={styles.repeat}>{`Repeat ${n}`}</span>)}
                   </div>
                   <div className={styles.cells}>{part.map((cell, i) => box(cell, first + i))}</div>

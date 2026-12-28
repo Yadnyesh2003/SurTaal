@@ -85,7 +85,7 @@ it('reports missing samples and can try again', async () => {
   audio.failing.add('kre');
   p().setComposition(piece());
   await p().play('tabla');
-  expect(p()).toMatchObject({ status: 'stopped', error: expect.stringMatching(/could not load the tabla/i) });
+  expect(p()).toMatchObject({ status: 'stopped', error: expect.stringMatching(/tabla could not be loaded/i) });
   audio.failing.clear();
   await p().play('tabla');
   expect(p().status).toBe('playing');
@@ -131,7 +131,7 @@ it('keeps the tabla playing when the harmonium cannot load', async () => {
   p().setComposition(piece());
   await p().play('tabla');
   await p().toggleVoice('lehra');
-  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: false, error: expect.stringMatching(/harmonium/) });
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: false, error: expect.stringMatching(/Lehra could not be loaded/) });
   audio.failing.clear();
   await p().toggleVoice('lehra');
   expect(p()).toMatchObject({ lehraOn: true, error: null });
@@ -180,7 +180,7 @@ it('switches the lehra off when a new Sa cannot be loaded', async () => {
   audio.failing.add('h65');
   p().update({ saOffset: 5 });
   await settle();
-  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: false, error: expect.stringMatching(/harmonium/) });
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: false, error: expect.stringMatching(/Lehra could not be loaded/) });
 });
 
 it('plays both when lehra is added while the tabla is still loading', async () => {
@@ -202,4 +202,17 @@ it('does not claim to play when the only voice is removed while loading', async 
   p().update({ lehraId: null });
   await playing;
   expect(p().status).toBe('stopped');
+});
+
+it('names what is loading, and Retry brings the lehra back beside the tabla', async () => {
+  p().setComposition(piece());
+  await p().play('tabla');
+  audio.failing.add('h57');
+  const adding = p().play('both');
+  expect(p().loading).toBe('tabla');
+  await adding;
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: false, loading: null, retry: 'both' });
+  audio.failing.clear();
+  await p().play(p().retry!);
+  expect(p()).toMatchObject({ lehraOn: true, error: null, retry: null });
 });

@@ -4,30 +4,31 @@
   inset: auto 0 0;
   max-height: 46vh;
   overflow-y: auto;
-  padding: var(--space-4) var(--space-8) calc(var(--space-6) + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border);
+  padding: var(--space-4) var(--gutter) calc(var(--space-5) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--control-border);
   background: var(--card);
-  box-shadow: var(--shadow-1);
+  box-shadow: var(--shadow-2);
 }
-.top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); font-size: var(--font-3xl); }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); font-size: var(--font-sm); }
 .top > span { margin-right: auto; }
-.modes { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); margin: 0; padding: 0; border: 0; }
-.modes label { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 28px; font-weight: 600; }
+.modes { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin: 0; padding: 0; border: 0; }
+.modes label { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 28px; font-weight: 500; }
 .modes input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
-.groups { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3) var(--space-8); margin-top: var(--space-3); }
-.group h3 { font-size: var(--font-md); color: var(--text-muted); }
+.groups { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3) var(--space-7); margin-top: var(--space-3); }
+.group h3 { margin-bottom: var(--space-1); font-size: var(--font-xs); color: var(--text-muted); }
 .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-1); }
 .key {
   position: relative;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
+  column-gap: var(--space-1);
   min-height: 44px;
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--control-border);
   border-radius: var(--radius-xs);
   background: var(--page);
-  font-size: var(--font-3xl);
+  font-size: var(--font-sm);
   font-weight: 600;
   line-height: 1.2;
   text-align: left;
@@ -43,9 +44,8 @@
 .group[aria-label='Joining bols'] .keys { grid-template-columns: repeat(2, 1fr); }
 .group[aria-label='Suggestions'] .keys { grid-template-columns: repeat(3, 1fr); }
 
-@media (max-width: 1080px) { .groups { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 640px) {
-  .panel { padding-inline: var(--space-6); }
+@media (width < 1080px) { .groups { grid-template-columns: repeat(2, 1fr); } }
+@media (width < 640px) {
   .groups { grid-template-columns: 1fr; }
   .group[aria-label='Joining bols'] { order: -1; }
   .group[aria-label='Joining bols'] .keys { grid-template-columns: repeat(4, 1fr); }

@@ -3,6 +3,7 @@ import { BolGrid } from '../components/BolGrid';
 import { BolKeyboard } from '../components/BolKeyboard';
 import { ask, Questions } from '../components/Dialog';
 import { EditableGrid } from '../components/EditableGrid';
+import { Icon } from '../components/Icon';
 import { LibraryBar } from '../components/LibraryBar';
 import { NewItemDialog, RenameDialog } from '../components/NewItemDialog';
 import { NotationInput } from '../components/NotationInput';
@@ -92,8 +93,8 @@ export function Instructor() {
 
   const parts = STRUCTURES[draft.type];
   const addButton = (kind: Section['kind'], label: string) => (
-    <button key={kind} type="button" className="btn" aria-label={`Add ${label.toLowerCase()}`} onClick={() => addPart(kind)}>
-      + Add {label.toLowerCase()}
+    <button key={kind} type="button" className="btn" onClick={() => addPart(kind)}>
+      <Icon name="plus" />{`Add ${label.toLowerCase()}`}
     </button>
   );
   const absent = readOnly ? [] : parts.filter((p) => canAdd(draft, p.kind) && !draft.sections.some((s) => s.kind === p.kind));
@@ -101,16 +102,16 @@ export function Instructor() {
   return (
     <>
       <PracticeView
-        page="Instructor"
         composition={draft}
         taalControl={readOnly ? undefined : <TaalPicker taal={taalOf(draft)} onChange={setTaal} />}
         toolbar={
           <LibraryBar
-            current={draft} ownLabel="My saved"
+            current={draft} ownLabel="My saved" readOnly={readOnly}
+            emptyHint="No saved items yet. Press New, or duplicate a default to edit it. Items are saved in this browser only."
             onSelect={async (c) => { if (await mayLeave()) open(c); }}
             actions={
               <>
-                {dirty && <span className={styles.unsaved}>Not saved</span>}
+                {dirty && <span className="tag tag-warning">Not saved</span>}
                 <button type="button" className="btn" onClick={async () => { if (await mayLeave()) setDialog('new'); }}>New</button>
                 {readOnly ? (
                   <button type="button" className="btn btn-primary" onClick={() => open(library.duplicate(draft), true)}>Duplicate to edit</button>
@@ -119,7 +120,7 @@ export function Instructor() {
                     <button type="button" className="btn btn-primary" onClick={() => void trySave()}>Save</button>
                     <button type="button" className="btn" onClick={() => setDialog('rename')}>Rename</button>
                     <button type="button" className="btn" onClick={async () => { if (await mayLeave()) open(library.duplicate(useEditor.getState().draft), true); }}>Duplicate</button>
-                    <button type="button" className="btn" onClick={() => void deleteItem()}>Delete</button>
+                    <button type="button" className="btn btn-danger" onClick={() => void deleteItem()}>Delete</button>
                   </>
                 )}
                 <label className={`btn ${styles.file}`}>
@@ -147,7 +148,7 @@ export function Instructor() {
               {s.kind === 'dohra' && <button type="button" className="btn" onClick={() => void fillDohra(s)}>Draft from mukh</button>}
               {isLast && canAdd(draft, s.kind) && addButton(s.kind, part.label)}
               {canDelete(draft, s.id) && (
-                <button type="button" className="btn" aria-label={`Delete ${s.title}`} onClick={() => void deletePart(s)}>Delete</button>
+                <button type="button" className="btn btn-danger" aria-label={`Delete ${s.title}`} onClick={() => void deletePart(s)}>Delete</button>
               )}
             </>
           );

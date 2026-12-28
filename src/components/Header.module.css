@@ -1,18 +1,59 @@
 .header {
   display: flex;
   align-items: center;
-  gap: var(--space-6);
-  padding: var(--space-2) var(--space-8);
+  gap: var(--space-1) var(--space-7);
+  min-height: 56px;
+  padding: var(--space-2) var(--gutter);
   background: var(--page);
 }
-.brand { font-weight: 800; color: var(--accent); text-decoration: none; }
-.page {
-  padding: 0 var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-  font-size: var(--font-md);
-  font-weight: 600;
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--accent);
+  text-decoration: none;
 }
-.title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-4xl); }
+.nav { display: flex; gap: var(--space-1); }
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.nav a:hover { color: var(--text); background: var(--muted-cell); }
+.nav a[aria-current] {
+  border-color: var(--control-border);
+  background: var(--card);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.title {
+  min-width: 0;
+  padding-left: var(--space-7);
+  border-left: 1px solid var(--border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-md);
+  line-height: var(--line);
+}
 .theme { margin-left: auto; }
+
+@media (width < 640px) {
+  .header { flex-wrap: wrap; min-height: 0; column-gap: var(--space-3); padding-block: var(--space-1); }
+  .brand { font-size: var(--font-md); gap: var(--space-2); }
+  .nav a { padding: 0 var(--space-3); }
+  .title { order: 1; flex-basis: 100%; padding: 0; border: 0; font-size: var(--font-sm); }
+  .theme { width: var(--control); padding: 0; }
+  .theme span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

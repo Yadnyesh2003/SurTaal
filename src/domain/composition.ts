@@ -123,3 +123,7 @@ export function taalFields(taal: Taal): Pick<Composition, 'taalId' | 'customTaal
   if (taal.id !== 'custom') return { taalId: taal.id };
   return { taalId: 'custom', customTaal: { matras: taal.matras, vibhags: taal.vibhags, marks: taal.marks } };
 }
+
+export const TYPE_LABELS: Record<CompositionType, string> = {
+  kayda: 'Kayda', theka: 'Taal and variations', rela: 'Rela', chakradhar: 'Chakradhar', custom: 'Free form',
+};

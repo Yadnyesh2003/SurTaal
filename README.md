@@ -39,6 +39,10 @@ Text plays exactly as written: a dohra written as `[dha dha] [ti te]` is already
 
 Add a file to `assets/lehras/`, using one of those there as a model. `S r R g G M M# P d D n N` are the notes (`M#` is tivra), `'` is the upper octave, `.` the lower, `-` holds the note, and `[M P]` splits a matra. The lehras included are drafts and should be checked by a musician.
 
+## Design
+
+`DESIGN.md` describes the look. All colors, sizes and spacing are tokens in `src/styles/tokens.css`. Images, with their source and license, are listed in `assets/images/README.md`.
+
 ## Code
 
 - `src/domain`: taals, notation, composition rules, timeline

@@ -13,7 +13,7 @@ it('shows one avartan with its vibhags', () => {
   const c = draw(section(MUKH));
   expect(c.querySelectorAll('[data-row]')).toHaveLength(1);
   expect(screen.getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual(
-    ['Vibhag 1, sam', 'Vibhag 2, tali 2', 'Vibhag 3, khali', 'Vibhag 4, tali 3']);
+    ['Vibhag 1, sam', 'Vibhag 2, taali 2', 'Vibhag 3, khali', 'Vibhag 4, taali 3']);
   expect(within(screen.getAllByRole('group')[2]).getAllByText('ta')).toHaveLength(2);
   expect(c.querySelectorAll('[data-cell]')).toHaveLength(16);
   expect(c.querySelector('[data-cell="s:2"] .sr-only')!.textContent).toBe('Matra 3, ti');

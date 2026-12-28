@@ -16,9 +16,9 @@ beforeEach(() => {
 
 it('starts, shows and stops the tabla', async () => {
   const user = userEvent.setup();
-  await user.click(screen.getByRole('button', { name: 'Tabla' }));
+  await user.click(screen.getByRole('button', { name: 'Play Tabla' }));
   expect(p().status).toBe('playing');
-  expect(screen.getByRole('button', { name: 'Tabla' }).getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole('button', { name: 'Play Tabla' }).getAttribute('aria-pressed')).toBe('true');
   await user.click(screen.getByRole('button', { name: 'Stop' }));
   expect(p().status).toBe('stopped');
 });
@@ -47,4 +47,12 @@ it('toggles with Space, except inside a control', async () => {
 it('does not flicker while Space is held', () => {
   expect(fireEvent.keyDown(document.body, { code: 'Space', repeat: true })).toBe(false);
   expect(p().status).toBe('stopped');
+});
+it('explains a tempo that is out of range', async () => {
+  const user = userEvent.setup();
+  const field = screen.getByRole('spinbutton', { name: 'BPM value' });
+  await user.clear(field);
+  await user.type(field, '999{Enter}');
+  expect(p().settings.bpm).toBe(300);
+  expect(screen.getByText('Use 20 to 300')).toBeTruthy();
 });

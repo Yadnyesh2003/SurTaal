@@ -1,12 +1,8 @@
 import { useState } from 'react';
-import type { CompositionType } from '../domain/composition';
+import { TYPE_LABELS as TYPES, type CompositionType } from '../domain/composition';
 import { TAALS, type Taal } from '../domain/taals';
 import { Dialog, dialogStyles as styles } from './Dialog';
 import { TaalPicker } from './TaalPicker';
-
-const TYPES: Record<CompositionType, string> = {
-  kayda: 'Kayda', theka: 'Taal and variations', rela: 'Rela', chakradhar: 'Chakradhar', custom: 'Free form',
-};
 
 export function NewItemDialog({ onCreate, onClose }: {
   onCreate(type: CompositionType, taal: Taal, name: string): void; onClose(): void;

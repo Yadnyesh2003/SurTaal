@@ -7,7 +7,7 @@ const useStore = create<{ message: string }>(() => ({ message: '' }));
 export function toast(message: string): void {
   clearTimeout(timer);
   useStore.setState({ message });
-  timer = setTimeout(() => useStore.setState({ message: '' }), 3500);
+  timer = setTimeout(() => useStore.setState({ message: '' }), 5000);
 }
 
 export function Toast() {

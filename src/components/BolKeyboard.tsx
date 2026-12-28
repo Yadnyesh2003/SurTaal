@@ -57,7 +57,7 @@ export function BolKeyboard() {
             </label>
           ))}
         </fieldset>
-        <span className="muted">{line ? `Writing in ${line.getAttribute('aria-label')!.replace(/ bols$/, '')}` : 'Choose a line to write in'}</span>
+        <span className="muted">{line ? `Writing in ${line.dataset.title}` : 'Choose a line to write in'}</span>
         <button type="button" className="btn" disabled={!line} {...press(pressDelete)}>Delete last</button>
         <button type="button" className="btn" disabled={!line} onClick={() => useEditor.getState().load(line!.dataset.section!)}>Load</button>
         <button type="button" className="btn" onClick={() => useKeyboard.setState({ on: false })}>Close</button>

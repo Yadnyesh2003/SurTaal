@@ -13,12 +13,11 @@ export function Student() {
   const current = latest ?? chosen;
   return (
     <PracticeView
-      page="Student"
       composition={current}
       toolbar={
         <>
-          <LibraryBar current={current} ownLabel="From your instructor" onSelect={setChosen} />
-          {removed && <p role="status">This item was removed by the instructor.</p>}
+          <LibraryBar current={current} ownLabel="From your instructor" emptyHint="Items an instructor saves in this browser also appear here." onSelect={setChosen} />
+          {removed && <p role="status" className="card">This item was removed by the instructor.</p>}
         </>
       }
     />

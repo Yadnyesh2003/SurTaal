@@ -41,7 +41,7 @@ it('can only be viewed and played', async () => {
   expect(screen.queryByLabelText('Import')).toBeNull();
   const names = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent);
   expect(names.filter((n) => /save|rename|delete|import|export|add|duplicate|new|matra/i.test(n!))).toEqual([]);
-  expect(screen.getByRole('button', { name: 'Tabla' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Play Tabla' })).toBeTruthy();
 });
 it('does not change the stored item when the tempo changes', async () => {
   await userEvent.selectOptions(picker(), 'From teacher');
