@@ -12,13 +12,14 @@ import { usePlayer } from '../store/player';
 import styles from './PracticeView.module.css';
 
 /** Plays and shows a composition. The instructor page adds its editor through the render props. */
-export function PracticeView({ composition, toolbar, taalControl, renderBody, renderActions, footer }: {
+export function PracticeView({ composition, toolbar, taalControl, renderBody, renderActions, footer, savedLehras }: {
   composition: Composition;
   toolbar: ReactNode;
   taalControl?: ReactNode;
   renderBody?: (section: Section, taal: Taal) => ReactNode;
   renderActions?: (section: Section) => ReactNode;
   footer?: ReactNode;
+  savedLehras?: string;
 }) {
   const taal = useMemo(() => taalOf(composition), [composition]);
   const setComposition = usePlayer((s) => s.setComposition);
@@ -56,7 +57,7 @@ export function PracticeView({ composition, toolbar, taalControl, renderBody, re
     <div ref={root}>
       <div ref={bars} className={styles.bars} data-testid="bars">
         <Header title={composition.name} />
-        <TransportBar taal={taal} taalControl={taalControl ?? <span className={styles.taal}>Taal <strong>{taal.name}, {taal.matras} matras</strong></span>} />
+        <TransportBar taal={taal} savedLehras={savedLehras} taalControl={taalControl ?? <span className={styles.taal}>Taal <strong>{taal.name}, {taal.matras} matras</strong></span>} />
       </div>
       <main className={styles.main}>
         {toolbar}

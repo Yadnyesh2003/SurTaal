@@ -4,7 +4,7 @@ import { MAX_AVARTANS_PER_LAY, taalOf, type Composition, type LayMode } from '..
 import { lehrasFor, type Lehra } from '../domain/lehra';
 import { DEFAULT_BPM, MAX_BPM, MIN_BPM } from '../domain/tempo';
 import { buildTimeline } from '../domain/timeline';
-import { LEHRAS } from './lehras';
+import { allLehras, useLehraLibrary } from './lehraLibrary';
 
 export type Settings = {
   bpm: number;
@@ -37,6 +37,8 @@ type Player = {
   setComposition(c: Composition): void;
   update(patch: Partial<Settings>): void;
   setLoop(sectionId: string | null): void;
+  /** Offers and selects a lehra that is still being written. Call again after each edit, and with null when done. */
+  setDraftLehra(lehra: Lehra | null): void;
   play(mode: PlayMode): Promise<void>;
   toggleVoice(voice: VoiceId): Promise<void>;
   pause(): void;
@@ -72,7 +74,16 @@ export const usePlayer = create<Player>((set, get) => {
   let current: Composition | null = null;
   let boxes = 0;
   let wanted = { tabla: false, lehra: false }; // what the user asked for, also while it loads
+  let draft: Lehra | null = null;
+  let lehraChange = 0; // Raised by every change of lehra or Sa, so an outdated load is ignored.
   let request = 0; // Raised by every play and stop, so an outdated load is ignored.
+
+  const offered = (): Lehra[] => {
+    if (!current) return [];
+    const others = allLehras().filter((l) => l.id !== draft?.id);
+    return lehrasFor(draft ? [...others, draft] : others, taalOf(current));
+  };
+  const chosen = () => get().lehras.find((l) => l.id === get().settings.lehraId) ?? null;
 
   const showTimeline = () => {
     if (!current) return;
@@ -100,13 +111,13 @@ export const usePlayer = create<Player>((set, get) => {
 
   /** Hands the chosen lehra and Sa to the engine. A playing lehra carries on until the new sounds are loaded. */
   const changeLehra = async () => {
-    const { lehraId, saOffset } = get().settings;
-    const lehra = LEHRAS.find((l) => l.id === lehraId) ?? null;
-    if (get().lehraOn && lehra) {
+    const mine = ++lehraChange;
+    const { saOffset } = get().settings;
+    const lehra = chosen();
+    if (get().lehraOn && lehra && !engine.lehraReady(lehra, saOffset)) {
       set({ busy: true, loading: 'lehra' });
       const ok = await engine.prepareLehra(lehra, saOffset).then(() => true, () => false);
-      const now = get().settings;
-      if (now.lehraId !== lehraId || now.saOffset !== saOffset) return; // a newer change takes over
+      if (mine !== lehraChange) return; // a newer change takes over
       set({ busy: false, loading: null });
       if (!ok && get().lehraOn) {
         const retry = get().tablaOn ? 'both' : 'lehra';
@@ -118,6 +129,16 @@ export const usePlayer = create<Player>((set, get) => {
   };
 
   engine.onEnd = () => get().stop();
+
+  /** The lehras on offer changed: keeps the chosen one if it is still there, in its newest version. */
+  const refreshLehras = () => {
+    const before = JSON.stringify(chosen());
+    set({ lehras: offered() });
+    const { lehras, settings } = get();
+    if (settings.lehraId !== null && !chosen()) get().update({ lehraId: lehras[0]?.id ?? null });
+    else if (JSON.stringify(chosen()) !== before) void changeLehra();
+  };
+  useLehraLibrary.subscribe((now, before) => { if (now.items !== before.items) refreshLehras(); });
 
   return {
     settings: { bpm: DEFAULT_BPM, layMode: '1', avartansPerLay: 2, surCents: 0, saOffset: 1, tablaVol: 0.9, lehraVol: 0.6, lehraId: null },
@@ -143,8 +164,8 @@ export const usePlayer = create<Player>((set, get) => {
         get().update({ bpm: c.defaults.bpm, layMode: c.defaults.lay, avartansPerLay: c.defaults.avartansPerLay });
       } else if (!c.sections.some((s) => s.id === get().loopSectionId)) set({ loopSectionId: null });
       if (isNew || newTaal) {
-        const lehras = lehrasFor(LEHRAS, taalOf(c));
-        const saved = lehras.find((l) => l.id === c.defaults.lehraId);
+        const lehras = offered();
+        const saved = lehras.find((l) => l.id === (draft?.id ?? c.defaults.lehraId));
         set({ lehras });
         get().update({ lehraId: (saved ?? lehras[0])?.id ?? null });
       }
@@ -166,6 +187,12 @@ export const usePlayer = create<Player>((set, get) => {
       if (s.lehraId === null && get().lehraOn) silenceLehra();
     },
 
+    setDraftLehra(lehra) {
+      draft = lehra;
+      refreshLehras();
+      if (lehra && get().lehras.includes(lehra)) get().update({ lehraId: lehra.id });
+    },
+
     setLoop(sectionId) {
       set({ loopSectionId: sectionId });
       showTimeline();
@@ -181,6 +208,7 @@ export const usePlayer = create<Player>((set, get) => {
       }
       if (lehraOn && !get().settings.lehraId)
         return set({ error: get().lehras.length ? 'Choose a lehra first.' : 'There is no lehra for this taal yet.', retry: null });
+      if (lehraOn && !chosen()?.notation) return set({ error: 'This lehra has no notes yet.', retry: null });
       const mine = ++request;
       wanted = { tabla: tablaOn, lehra: lehraOn };
       if (get().status !== 'playing') set({ status: 'loading' });

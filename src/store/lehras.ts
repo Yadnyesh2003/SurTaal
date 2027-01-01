@@ -1,16 +1,15 @@
+import file from '../../assets/lehras/lehras.json';
 import { readLehra, type Lehra } from '../domain/lehra';
 
-const files = import.meta.glob<unknown>('/assets/lehras/*.json', { eager: true, import: 'default' });
+/** Every valid lehra in assets/lehras/lehras.json, in its order: the first that fits a taal is its default. */
+export const LEHRAS: Lehra[] = (file as unknown[]).flatMap((json, i) => {
+  const result = readLehra(json);
+  if (result.ok) return [result.value];
+  const message = `Lehra ${i + 1} was skipped: ${result.errors.join('; ')}`;
+  if (import.meta.env.MODE === 'test') throw new Error(message);
+  console.error(message);
+  return [];
+});
 
-/** Every valid file in assets/lehras, by name. */
-export const LEHRAS: Lehra[] = Object.entries(files)
-  .flatMap(([path, json]) => {
-    try {
-      return [readLehra(json)];
-    } catch (cause) {
-      if (import.meta.env.MODE === 'test') throw cause;
-      console.error(`Lehra ${path} was skipped`, cause);
-      return [];
-    }
-  })
-  .sort((a, b) => a.name.localeCompare(b.name));
+const ids = new Set(LEHRAS.map((l) => l.id));
+export const isBuiltInLehra = (id: string) => ids.has(id);

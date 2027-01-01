@@ -401,7 +401,17 @@ Cell sizing must prioritize readable bols. Do not shrink cells until text become
 - Presets must show **Duplicate to edit** and must not expose active editing controls.
 - Confirm before replacing a filled dohra with **Draft from mukh**.
 
-### 4.9 Bol keyboard
+### 4.9 Lehra editor
+
+- Instructor-only, on its own page behind the **Compositions | Lehras** tabs. Students only choose and play.
+- Order: transport, library, lehra grid with its notation, harmonium.
+- The lehra grid uses the same pads and vibhag headings as the bol grid.
+- Harmonium keys are ivory and black in both themes, and light up in the accent color while held. Each shows its swara and laptop key.
+- Below 800px the keys scroll sideways inside their card, with buttons for the lower, middle and upper octave.
+- A **Harmonium | Keyboard** switch shows the same keys as plain buttons by octave, like the bol keyboard. Both write into the grid at once.
+- Recording must say in words whether it is counting in or recording. Undo must bring back what was there before.
+
+### 4.10 Bol keyboard
 
 - The bol keyboard is instructor-only.
 - It must support Write + Play, Write only, and Play only modes.
@@ -446,6 +456,7 @@ Keyboard, pointer, and touch:
 ### 5.2 Inputs, selects, and sliders
 
 - Every input must have a persistent visible label or programmatic accessible name.
+- Menus are native selects with the `field` class. They stay narrow, and open as a list of at most 264px that scrolls inside. Browsers that cannot style the list show their own.
 - Placeholder text must not be the only label.
 - Numeric BPM and matra inputs must validate and explain invalid values.
 - Slider values must be available to screen readers and must be adjustable by keyboard.

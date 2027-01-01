@@ -6,9 +6,12 @@ import { EditableGrid } from '../components/EditableGrid';
 import { Icon } from '../components/Icon';
 import { LibraryBar } from '../components/LibraryBar';
 import { NewItemDialog, RenameDialog } from '../components/NewItemDialog';
+import { ImportButton } from '../components/ImportButton';
 import { NotationInput } from '../components/NotationInput';
+import { download, mayLeave, trySave } from '../components/saving';
 import { TaalPicker } from '../components/TaalPicker';
 import { toast } from '../components/Toast';
+import { WorkspaceTabs } from '../components/WorkspaceTabs';
 import { STRUCTURES, taalOf, type Section } from '../domain/composition';
 import { canAdd, canDelete } from '../domain/structure';
 import { useEditor } from '../store/editor';
@@ -17,38 +20,8 @@ import { PRESETS } from '../store/presets';
 import { PracticeView } from './PracticeView';
 import styles from './Instructor.module.css';
 
-/** Offers to save unsaved edits. Resolves to false if the user wants to stay. */
-async function mayLeave(): Promise<boolean> {
-  const { dirty, draft } = useEditor.getState();
-  if (!dirty) return true;
-  const answer = await ask('Save your changes?', `“${draft.name}” has changes that are not saved.`, ['Discard', 'Save']);
-  if (answer === 'Discard') return true;
-  return answer === 'Save' && trySave();
-}
-
-async function trySave(): Promise<boolean> {
-  const { save, draft } = useEditor.getState();
-  let saved = save();
-  if (!saved && useEditor.getState().conflict) {
-    const answer = await ask(
-      'This item was changed in another tab',
-      `“${draft.name}” was saved in another tab after you opened it here. Save yours as a copy, or replace the other version?`,
-      ['Replace', 'Save as a copy'],
-    );
-    if (!answer) return false;
-    saved = save(answer === 'Replace' ? 'replace' : 'copy');
-  }
-  if (saved) toast('Saved in this browser');
-  else if (Object.keys(useEditor.getState().errors).length) toast('Not saved. Fix the marked lines first.');
-  return saved;
-}
-
-function download(filename: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const link = Object.assign(document.createElement('a'), { href: url, download: filename });
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+const problem = () => (Object.keys(useEditor.getState().errors).length ? 'Not saved. Fix the marked lines first.' : null);
+const mayLeaveThis = () => mayLeave(useEditor, problem);
 
 export function Instructor() {
   const { draft, dirty, readOnly, open, create, add, remove, setTaal, draftDohra, rename } = useEditor();
@@ -63,7 +36,7 @@ export function Instructor() {
     toast('Deleted');
   };
   const importFile = async (file: File) => {
-    if (!(await mayLeave())) return;
+    if (!(await mayLeaveThis())) return;
     const result = library.importJson(await file.text());
     if (result.ok) {
       open(result.item);
@@ -74,8 +47,7 @@ export function Instructor() {
   const exportItem = () => {
     const item = useEditor.getState().snapshot();
     if (!item) return toast('Not exported. Fix the marked lines first.');
-    const { filename, json } = exportFile(item);
-    download(filename, json);
+    download(exportFile(item));
   };
   const addPart = (kind: Section['kind']) => {
     const id = add(kind);
@@ -105,39 +77,33 @@ export function Instructor() {
         composition={draft}
         taalControl={readOnly ? undefined : <TaalPicker taal={taalOf(draft)} onChange={setTaal} />}
         toolbar={
-          <LibraryBar
-            current={draft} ownLabel="My saved" readOnly={readOnly}
-            emptyHint="No saved items yet. Press New, or duplicate a default to edit it. Items are saved in this browser only."
-            onSelect={async (c) => { if (await mayLeave()) open(c); }}
-            actions={
-              <>
-                {dirty && <span className="tag tag-warning">Not saved</span>}
-                <button type="button" className="btn" onClick={async () => { if (await mayLeave()) setDialog('new'); }}>New</button>
-                {readOnly ? (
-                  <button type="button" className="btn btn-primary" onClick={() => open(library.duplicate(draft), true)}>Duplicate to edit</button>
-                ) : (
-                  <>
-                    <button type="button" className="btn btn-primary" onClick={() => void trySave()}>Save</button>
-                    <button type="button" className="btn" onClick={() => setDialog('rename')}>Rename</button>
-                    <button type="button" className="btn" onClick={async () => { if (await mayLeave()) open(library.duplicate(useEditor.getState().draft), true); }}>Duplicate</button>
-                    <button type="button" className="btn btn-danger" onClick={() => void deleteItem()}>Delete</button>
-                  </>
-                )}
-                <label className={`btn ${styles.file}`}>
-                  Import
-                  <input
-                    type="file" accept=".json,application/json" className="sr-only"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      e.target.value = '';
-                      if (file) void importFile(file);
-                    }}
-                  />
-                </label>
-                <button type="button" className="btn" onClick={exportItem}>Export</button>
-              </>
-            }
-          />
+          <>
+            <WorkspaceTabs />
+            <LibraryBar
+              current={draft} readOnly={readOnly} error={library.error}
+              groups={[{ label: 'Defaults', items: PRESETS }, { label: 'My saved', items: library.items }]}
+              hint={library.items.length === 0 && 'No saved items yet. Press New, or duplicate a default to edit it. Items are saved in this browser only.'}
+              onSelect={async (id) => { if (await mayLeaveThis()) open([...PRESETS, ...library.items].find((c) => c.id === id)!); }}
+              actions={
+                <>
+                  {dirty && <span className="tag tag-warning">Not saved</span>}
+                  <button type="button" className="btn" onClick={async () => { if (await mayLeaveThis()) setDialog('new'); }}>New</button>
+                  {readOnly ? (
+                    <button type="button" className="btn btn-primary" onClick={() => open(library.duplicate(draft), true)}>Duplicate to edit</button>
+                  ) : (
+                    <>
+                      <button type="button" className="btn btn-primary" onClick={() => void trySave(useEditor, problem)}>Save</button>
+                      <button type="button" className="btn" onClick={() => setDialog('rename')}>Rename</button>
+                      <button type="button" className="btn" onClick={async () => { if (await mayLeaveThis()) open(library.duplicate(useEditor.getState().draft), true); }}>Duplicate</button>
+                      <button type="button" className="btn btn-danger" onClick={() => void deleteItem()}>Delete</button>
+                    </>
+                  )}
+                  <ImportButton onFile={(file) => void importFile(file)} />
+                  <button type="button" className="btn" onClick={exportItem}>Export</button>
+                </>
+              }
+            />
+          </>
         }
         renderActions={(s) => {
           if (readOnly) return null;

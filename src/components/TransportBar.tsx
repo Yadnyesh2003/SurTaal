@@ -5,6 +5,7 @@ import { MAX_BPM, MIN_BPM, TEMPOS, tempoAt } from '../domain/tempo';
 import { usePlayhead } from '../hooks/usePlayhead';
 import { usePlayer, type PlayMode } from '../store/player';
 import type { Playhead } from '../audio/engine';
+import { isBuiltInLehra } from '../store/lehras';
 import { BeatStrip } from './BeatStrip';
 import { Icon } from './Icon';
 import { NumberField } from './NumberField';
@@ -30,7 +31,14 @@ function togglePlay(mode: PlayMode): void {
   else pause();
 }
 
-export function TransportBar({ taal, taalControl }: { taal: Taal; taalControl?: ReactNode }) {
+export function TransportBar({ taal, taalControl, savedLehras = 'My saved', lehraFixed }: {
+  taal: Taal;
+  taalControl?: ReactNode;
+  /** Heading of the lehras saved in this browser. */
+  savedLehras?: string;
+  /** The page itself decides which lehra plays. */
+  lehraFixed?: boolean;
+}) {
   const { settings: s, status, paused, tablaOn, lehraOn, busy, loading, error, retry, lehras, update, play, stop } = usePlayer();
   const [head, setHead] = useState<Playhead | null>(null);
   const [mixer, setMixer] = useState(false);
@@ -129,12 +137,16 @@ export function TransportBar({ taal, taalControl }: { taal: Taal; taalControl?: 
             <input type="range" min={-600} max={600} step={25} value={s.surCents} aria-valuetext={`${s.surCents} cents`} onChange={(e) => update({ surCents: Number(e.target.value) })} />
           </label>
           <label>Lehra
-            <select className="field" value={s.lehraId ?? ''} disabled={lehras.length === 0} onChange={(e) => update({ lehraId: e.target.value || null })}>
+            <select className="field" value={s.lehraId ?? ''} disabled={lehras.length === 0 || lehraFixed} onChange={(e) => update({ lehraId: e.target.value || null })}>
               <option value="">None</option>
-              {lehras.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+              {[['Built in', lehras.filter((l) => isBuiltInLehra(l.id))] as const, [savedLehras, lehras.filter((l) => !isBuiltInLehra(l.id))] as const].map(([label, list]) => list.length > 0 && (
+                <optgroup key={label} label={label}>
+                  {list.map((l) => <option key={l.id} value={l.id}>{l.name}{l.draft && ' (draft)'}</option>)}
+                </optgroup>
+              ))}
             </select>
           </label>
-          <label>Sa
+          <label className={styles.sa}>Sa
             <select className="field" value={s.saOffset} onChange={(e) => update({ saOffset: Number(e.target.value) })}>
               {SA.map((name, i) => <option key={name} value={i}>{name}</option>)}
             </select>

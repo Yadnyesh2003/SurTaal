@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('every control on each page shows its keyboard focus', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'Tab skips links and buttons in WebKit by default');
-  for (const path of ['', 'student', 'instructor']) {
+  for (const path of ['', 'student', 'instructor', 'instructor/lehra']) {
     await page.goto(`/#/${path}`);
     await expect(page.getByRole('link', { name: 'SurTaal' })).toBeVisible();
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());

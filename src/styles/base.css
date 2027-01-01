@@ -105,3 +105,51 @@ input[type='range'] { accent-color: var(--accent-text); min-height: var(--space-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Menus open as a small list that scrolls inside. Browsers without `base-select` show their own list. */
+@supports (appearance: base-select) {
+  select.field, select.field::picker(select) { appearance: base-select; }
+  select.field {
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    overflow: hidden;
+    padding-right: var(--space-4);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  select.field::picker-icon { content: ''; flex: none; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+  select.field:open { border-color: var(--accent); }
+  select.field::picker(select) {
+    min-width: max(anchor-size(width), 140px);
+    max-width: min(280px, calc(100vw - 2 * var(--gutter)));
+    max-height: min(264px, 45dvh);
+    margin-block: var(--space-1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-1);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    color: var(--text);
+    box-shadow: var(--shadow-2);
+    font-size: var(--font-sm);
+    scrollbar-width: thin;
+  }
+  select.field optgroup { font-size: var(--font-xs); font-weight: 600; color: var(--text-muted); }
+  select.field option {
+    min-height: 32px;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-xs);
+    font-size: var(--font-sm);
+    font-weight: 400;
+    color: var(--text);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  select.field option::checkmark { display: none; }
+  select.field option:is(:hover, :focus-visible) { background: var(--page); }
+  select.field option:checked { background: var(--accent); font-weight: 600; color: var(--on-accent); }
+  @media (pointer: coarse) { select.field option { min-height: 44px; } }
+}

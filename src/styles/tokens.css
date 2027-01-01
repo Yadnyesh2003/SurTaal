@@ -25,6 +25,10 @@
   --scrim: rgba(13, 14, 18, 0.5);
   --active-glow: 0 0 18px 2px rgba(217, 119, 6, 0.38);
   --hero-glow: rgba(245, 158, 11, 0.34);
+  /* Harmonium keys look the same in both themes. */
+  --key-white: #f8f6f0;
+  --key-black: #1b1c22;
+  --key-line: #5b6070;
   --shadow-pad: 0 1px 2px rgba(20, 22, 29, 0.08);
   --shadow-1: 0 6px 20px -8px rgba(20, 22, 29, 0.22);
   --shadow-2: 0 16px 48px -8px rgba(20, 22, 29, 0.32);

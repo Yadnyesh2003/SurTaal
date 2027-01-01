@@ -52,6 +52,9 @@
 .mixer label { display: grid; gap: var(--space-1); font-size: var(--font-xs); font-weight: 500; line-height: var(--line-tight); color: var(--text-muted); }
 .mixer label > :is(input, select, span:has(input)) { color: var(--text); }
 .mixer input[type='range'] { width: 128px; height: var(--control); }
+.song select { width: 148px; }
+.mixer label:has(select) { width: 180px; }
+.mixer label.sa { width: 72px; }
 .mixer output { font-variant-numeric: tabular-nums; }
 /* The strip comes early for phones. With room, it ends the second row. */
 .bar > [data-testid='beats'] { order: 1; }

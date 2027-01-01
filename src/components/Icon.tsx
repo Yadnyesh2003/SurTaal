@@ -5,6 +5,8 @@ const PATHS = {
   pencil: <path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5" />,
   headphones: <path d="M4 15v-2a8 8 0 0 1 16 0v2M4 14.5h3V20H5.5A1.5 1.5 0 0 1 4 18.5zM20 14.5h-3V20h1.5a1.5 1.5 0 0 0 1.5-1.5z" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  record: <circle cx="12" cy="12" r="6.5" fill="currentColor" />,
+  undo: <path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3" />,
   stop: <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor" />,
   playing: <path d="M5 10v4M9.7 6v12M14.3 8.5v7M19 5v14" />,
   loop: <path d="M17 3l3.5 3.5L17 10M20.5 6.5H8a4.5 4.5 0 0 0-4.5 4.5v1M7 21l-3.5-3.5L7 14M3.5 17.5H16a4.5 4.5 0 0 0 4.5-4.5v-1" />,

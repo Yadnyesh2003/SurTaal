@@ -253,3 +253,42 @@ it('keeps going while a part is looped, and a lehra alone never ends', async () 
   await playOut(5);
   expect(p().status).toBe('stopped');
 });
+
+const mine = { id: 'mine', name: 'Mine', taalIds: ['teentaal' as const], matras: 16, draft: false, notation: 'S - - - | P - - - | S - - - | P - - -' };
+it('offers saved lehras, and falls back when the chosen one is deleted', async () => {
+  const { useLehraLibrary } = await import('./lehraLibrary');
+  p().setComposition(piece());
+  useLehraLibrary.getState().save(mine);
+  expect(p().lehras.at(-1)).toEqual(mine);
+  expect(p().settings.lehraId).toBe('lehra-16');
+  p().update({ lehraId: 'mine' });
+  await p().play('lehra');
+  expect(reeds()).toEqual(new Set(['h49']));
+  useLehraLibrary.getState().remove('mine');
+  expect(p().settings.lehraId).toBe('lehra-16');
+  await settle();
+  expect(p()).toMatchObject({ status: 'playing', lehraOn: true, busy: false });
+});
+it('plays a lehra that is still being written, and every edit at once', async () => {
+  p().setComposition(piece());
+  p().setDraftLehra({ ...mine, notation: '' });
+  expect(p().settings.lehraId).toBe('mine');
+  await p().play('lehra');
+  expect(p()).toMatchObject({ status: 'stopped', error: 'This lehra has no notes yet.' });
+  p().setDraftLehra(mine);
+  await p().play('lehra');
+  p().setDraftLehra({ ...mine, notation: mine.notation.replace('S', 'G') });
+  await settle();
+  expect([...reeds()]).toEqual(['h49', 'h53']);
+  p().stop();
+  p().setDraftLehra(null);
+  expect(p().settings.lehraId).toBe('lehra-16');
+  expect(p().lehras.some((l) => l.id === 'mine')).toBe(false);
+});
+it('sounds a harmonium key until it is let go', async () => {
+  const { ready, release } = engine.pressNote(12);
+  await ready;
+  expect(audio.started.at(-1)).toMatchObject({ url: expect.stringContaining('h49'), loop: true, stoppedAt: null });
+  release();
+  expect(audio.started.at(-1)!.stoppedAt).not.toBeNull();
+});

@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { KEYMAP, type BolKey } from '../domain/keymap';
 import { useEditor } from '../store/editor';
-import { useKeyboard, type KeyMode } from '../store/keyboard';
+import { useKeyboard } from '../store/keyboard';
+import { KeyModes } from './KeyModes';
 import { pressBolKey, pressDelete } from './NotationInput';
 import styles from './BolKeyboard.module.css';
 
-const MODES: [KeyMode, string][] = [['write-play', 'Write and play'], ['write', 'Write only'], ['play', 'Play only']];
 const GROUPS: [BolKey['group'], string][] = [
   ['open', 'Open bols'], ['finger', 'Finger bols'], ['symbol', 'Joining bols'], ['compound', 'Suggestions'],
 ];
@@ -48,15 +48,7 @@ export function BolKeyboard() {
   return (
     <section ref={panel} aria-label="Bol keyboard panel" className={styles.panel}>
       <div className={styles.top}>
-        <fieldset className={styles.modes}>
-          <legend className="sr-only">What the keys do</legend>
-          {MODES.map(([value, label]) => (
-            <label key={value}>
-              <input type="radio" name="key-mode" checked={mode === value} onChange={() => useKeyboard.setState({ mode: value })} />
-              {label}
-            </label>
-          ))}
-        </fieldset>
+        <KeyModes mode={mode} onChange={(next) => useKeyboard.setState({ mode: next })} />
         <span className="muted">{line ? `Writing in ${line.dataset.title}` : 'Choose a line to write in'}</span>
         <button type="button" className="btn" disabled={!line} {...press(pressDelete)}>Delete last</button>
         <button type="button" className="btn" disabled={!line} onClick={() => useEditor.getState().load(line!.dataset.section!)}>Load</button>
