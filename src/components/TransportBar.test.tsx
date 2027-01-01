@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it } from 'vitest';
 import { installFakeAudio } from '../audio/fakeAudio';
+import { TAALS } from '../domain/taals';
 import { PRESETS } from '../store/presets';
 import { usePlayer } from '../store/player';
 import { TransportBar } from './TransportBar';
@@ -10,17 +11,32 @@ const p = () => usePlayer.getState();
 beforeEach(() => {
   installFakeAudio();
   p().setComposition(PRESETS.find((c) => c.name === 'Teentaal Theka')!);
-  render(<TransportBar />);
+  render(<TransportBar taal={TAALS.teentaal} />);
   return () => act(() => p().stop());
 });
 
-it('starts, shows and stops the tabla', async () => {
+it('plays, pauses, carries on and stops', async () => {
   const user = userEvent.setup();
-  await user.click(screen.getByRole('button', { name: 'Play Tabla' }));
-  expect(p().status).toBe('playing');
-  expect(screen.getByRole('button', { name: 'Play Tabla' }).getAttribute('aria-pressed')).toBe('true');
+  await user.click(screen.getByRole('button', { name: 'Play' }));
+  expect(p()).toMatchObject({ status: 'playing', paused: false, tablaOn: true, lehraOn: false });
+  await user.click(screen.getByRole('button', { name: 'Pause' }));
+  expect(p()).toMatchObject({ status: 'playing', paused: true });
+  await user.click(screen.getByRole('button', { name: 'Play' }));
+  expect(p()).toMatchObject({ status: 'playing', paused: false });
   await user.click(screen.getByRole('button', { name: 'Stop' }));
   expect(p().status).toBe('stopped');
+});
+it('chooses what to play, before and while playing', async () => {
+  const user = userEvent.setup();
+  const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
+  await user.click(screen.getByRole('button', { name: 'Both' }));
+  expect(p().status).toBe('stopped');
+  expect(pressed('Both')).toBe('true');
+  await user.click(screen.getByRole('button', { name: 'Play' }));
+  expect(p()).toMatchObject({ tablaOn: true, lehraOn: true });
+  await user.click(screen.getByRole('button', { name: 'Lehra' }));
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: false, lehraOn: true });
+  expect(pressed('Lehra')).toBe('true');
 });
 it('sets the tempo from the slider, the field and the presets', async () => {
   const user = userEvent.setup();
@@ -42,7 +58,9 @@ it('toggles with Space, except inside a control', async () => {
   fireEvent.keyDown(screen.getByRole('spinbutton', { name: 'BPM value' }), { code: 'Space' });
   expect(p().status).toBe('playing');
   act(() => { fireEvent.keyDown(document.body, { code: 'Space' }); });
-  expect(p().status).toBe('stopped');
+  expect(p().paused).toBe(true);
+  act(() => { fireEvent.keyDown(document.body, { code: 'Space' }); });
+  expect(p()).toMatchObject({ status: 'playing', paused: false });
 });
 it('does not flicker while Space is held', () => {
   expect(fireEvent.keyDown(document.body, { code: 'Space', repeat: true })).toBe(false);

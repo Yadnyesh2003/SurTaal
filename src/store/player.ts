@@ -16,10 +16,12 @@ export type Settings = {
   lehraVol: number;
   lehraId: string | null;
 };
-type PlayMode = 'tabla' | 'lehra' | 'both';
+export type PlayMode = 'tabla' | 'lehra' | 'both';
 type Player = {
   settings: Settings;
   status: 'stopped' | 'loading' | 'playing';
+  /** True while playback is held at its current position. The status stays 'playing'. */
+  paused: boolean;
   tablaOn: boolean;
   lehraOn: boolean;
   loopSectionId: string | null;
@@ -37,6 +39,8 @@ type Player = {
   setLoop(sectionId: string | null): void;
   play(mode: PlayMode): Promise<void>;
   toggleVoice(voice: VoiceId): Promise<void>;
+  pause(): void;
+  resume(): void;
   stop(): void;
 };
 
@@ -118,6 +122,7 @@ export const usePlayer = create<Player>((set, get) => {
   return {
     settings: { bpm: DEFAULT_BPM, layMode: '1', avartansPerLay: 2, surCents: 0, saOffset: 1, tablaVol: 0.9, lehraVol: 0.6, lehraId: null },
     status: 'stopped',
+    paused: false,
     tablaOn: false,
     lehraOn: false,
     loopSectionId: null,
@@ -213,11 +218,23 @@ export const usePlayer = create<Player>((set, get) => {
       await play(next.tabla && next.lehra ? 'both' : next.tabla ? 'tabla' : 'lehra');
     },
 
+    pause() {
+      if (get().status !== 'playing' || get().paused) return;
+      engine.pause();
+      set({ paused: true });
+    },
+
+    resume() {
+      if (!get().paused) return;
+      engine.resume(get().settings.bpm);
+      set({ paused: false });
+    },
+
     stop() {
       request++;
       wanted = { tabla: false, lehra: false };
       engine.stop();
-      set({ status: 'stopped', tablaOn: false, lehraOn: false, busy: false, loading: null });
+      set({ status: 'stopped', paused: false, tablaOn: false, lehraOn: false, busy: false, loading: null });
     },
   };
 });

@@ -1,0 +1,28 @@
+.strip { display: flex; flex: 1 1 260px; align-items: center; gap: var(--space-3); min-width: 0; height: var(--space-8); }
+.vibhag { --mark: var(--accent); display: flex; flex-basis: 0; min-width: 0; }
+.vibhag[data-mark='X'] { --mark: var(--sam); }
+.vibhag[data-mark='0'] { --mark: var(--khali); }
+.beat { display: grid; flex: 1 1 0; min-width: 0; place-items: center; }
+.beat::before {
+  content: '';
+  width: min(100%, var(--space-3));
+  height: var(--space-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-pill);
+  transition: background-color 80ms, width 80ms;
+}
+.beat[data-first]::before { border: 2px solid var(--mark); }
+/* The cycle starts here, whatever its mark. */
+.vibhag:first-child .beat[data-first]::before { width: min(100%, var(--space-5)); height: var(--space-5); }
+.vibhag[data-mark='X'] .beat[data-first]::before { background: var(--sam); }
+.beat[data-past]::before { border-color: var(--accent); background: var(--accent); }
+.beat[data-past][data-first]::before { border-color: var(--mark); background: var(--mark); }
+.beat[data-now]::before,
+.vibhag:first-child .beat[data-now]::before {
+  width: min(100%, var(--space-9));
+  height: var(--space-5);
+  border: 2px solid var(--text);
+  background: var(--accent);
+  box-shadow: var(--active-glow);
+}
+.vibhag:first-child[data-mark='X'] .beat[data-first][data-now]::before { background: var(--sam); }

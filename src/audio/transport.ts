@@ -25,6 +25,7 @@ type Track = { voice: Voice; enabled: boolean; scheduledUntil: number; pending: 
 /** Plays any number of voices from one clock, so they cannot drift apart. */
 export class Transport {
   private clock: Clock | null = null;
+  private pausedAt: number | null = null;
   private tracks = new Map<string, Track>();
 
   /** `endAt` gives the matra at which everything stops by itself, or null. */
@@ -62,7 +63,29 @@ export class Transport {
     this.tick();
   }
 
+  /** Falls silent but keeps the position, until `resume` or `stop`. */
+  pause(): void {
+    if (!this.clock) return;
+    const at = Math.max(0, this.clock.matraAt(this.now()));
+    this.stop();
+    this.pausedAt = at;
+  }
+
+  resume(bpm: number): void {
+    if (this.pausedAt === null) return;
+    const from = this.pausedAt;
+    const when = this.now() + START_DELAY;
+    this.pausedAt = null;
+    this.clock = new Clock(when, from, bpm);
+    for (const track of this.tracks.values()) {
+      track.scheduledUntil = from;
+      if (track.enabled && from > 0) track.voice.join?.(from, when);
+    }
+    this.tick();
+  }
+
   stop(): void {
+    this.pausedAt = null;
     if (!this.clock) return;
     const now = this.now();
     for (const track of this.tracks.values()) {
@@ -98,9 +121,9 @@ export class Transport {
     this.schedule(track, now);
   }
 
-  /** Matras since the start, or null when stopped. `latency` looks back by that many seconds. */
+  /** Matras since the start, also while paused, or null when stopped. `latency` looks back by that many seconds. */
   position(latency = 0): number | null {
-    return this.clock ? this.clock.matraAt(this.now() - latency) : null;
+    return this.clock ? this.clock.matraAt(this.now() - latency) : this.pausedAt;
   }
 
   private schedule(track: Track, now: number): void {

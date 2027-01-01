@@ -10,7 +10,7 @@
   scroll-margin: calc(var(--bars-height, 0px) + var(--space-11)) 0 calc(var(--keyboard-height, 0px) + var(--space-9));
 }
 .row { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-1); }
-.switch[aria-checked='true'] { border-color: var(--accent); color: var(--accent); }
+.switch[aria-checked='true'] { border-color: var(--accent); color: var(--accent-text); }
 .issues { margin: 0; padding: 0; list-style: none; }
 .issues:empty { display: none; }
 .warning { font-size: var(--font-sm); color: var(--warning); }

@@ -12,7 +12,7 @@ h1, h2, h3 { line-height: var(--line-tight); letter-spacing: -0.01em; }
 h1 { font-size: var(--font-2xl); font-weight: 600; }
 h2 { font-size: var(--font-lg); font-weight: 600; }
 h3 { font-size: var(--font-md); font-weight: 600; }
-a { color: var(--accent); }
+a { color: var(--accent-text); }
 img, svg { display: block; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -26,7 +26,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 0 var(--space-6);
   border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
-  background: var(--page);
+  background: var(--pad);
   font-size: var(--font-sm);
   font-weight: 500;
   line-height: var(--line-tight);
@@ -55,7 +55,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn-quiet { border-color: transparent; background: transparent; }
 .btn-danger { border-color: transparent; background: transparent; color: var(--error); }
 .btn-danger:hover:not(:disabled) { border-color: var(--error); }
-.btn-danger-solid { border-color: var(--error); background: var(--error); color: var(--on-accent); font-weight: 600; }
+.btn-danger-solid { border-color: var(--error); background: var(--error); color: var(--on-error); font-weight: 600; }
 .btn-danger-solid:hover:not(:disabled) { background: color-mix(in srgb, var(--error) 88%, var(--text)); }
 
 .field {
@@ -70,7 +70,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .field:disabled { border-color: var(--border); background: transparent; color: var(--text-muted); cursor: not-allowed; }
 .field[aria-invalid='true'] { border-color: var(--error); }
 input[type='number'] { font-variant-numeric: tabular-nums; }
-input[type='range'] { accent-color: var(--accent); min-height: var(--space-9); margin: 0; }
+input[type='range'] { accent-color: var(--accent-text); min-height: var(--space-9); margin: 0; }
 /* Smaller text makes iPhones zoom in on every field. */
 @media (pointer: coarse) { .field { font-size: var(--font-md); } }
 

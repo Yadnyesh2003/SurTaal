@@ -4,7 +4,6 @@ import { Header } from '../components/Header';
 import { SectionCard } from '../components/SectionCard';
 import { Toast } from '../components/Toast';
 import { TransportBar } from '../components/TransportBar';
-import barStyles from '../components/TransportBar.module.css';
 import { taalOf, type Composition, type Section } from '../domain/composition';
 import type { Taal } from '../domain/taals';
 import { useFollow } from '../hooks/useFollow';
@@ -57,7 +56,7 @@ export function PracticeView({ composition, toolbar, taalControl, renderBody, re
     <div ref={root}>
       <div ref={bars} className={styles.bars} data-testid="bars">
         <Header title={composition.name} />
-        <TransportBar taalControl={taalControl ?? <span className={`${styles.taal} ${barStyles.slider}`}>Taal <strong>{taal.name}, {taal.matras} matras</strong></span>} />
+        <TransportBar taal={taal} taalControl={taalControl ?? <span className={styles.taal}>Taal <strong>{taal.name}, {taal.matras} matras</strong></span>} />
       </div>
       <main className={styles.main}>
         {toolbar}

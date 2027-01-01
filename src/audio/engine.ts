@@ -164,6 +164,16 @@ class Engine {
     this.transport.stop();
   }
 
+  /** Keeps the place in the piece. Everything can still be changed meanwhile. */
+  pause(): void {
+    this.transport.pause();
+  }
+
+  resume(bpm: number): void {
+    this.context();
+    this.transport.resume(bpm);
+  }
+
   setVoice(id: VoiceId, on: boolean): void {
     if (id === 'tabla' && on && !this.transport.isEnabled('tabla')) this.tabla.begin();
     this.transport.setEnabled(id, on);

@@ -1,31 +1,62 @@
-/* On wide screens the rows are parts of one wrapping line: main controls first, settings below. */
+/* Row 1: play, position and tempo. Row 2: presets, taal, lay and the beat strip. The mixer opens below. */
 .bar {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3) var(--space-7);
-  padding: var(--space-3) var(--gutter);
+  gap: var(--space-3) var(--space-8);
+  padding: var(--space-3) var(--gutter) var(--space-4);
   border-top: 1px solid var(--border);
   background: var(--card);
 }
-.main, .extra { display: contents; }
-.group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.readout { display: flex; gap: var(--space-7); margin: 0; }
-.readout div { min-width: 3em; }
-.readout dt { font-size: var(--font-xs); font-weight: 500; line-height: var(--line-tight); color: var(--text-muted); }
-.readout dd { margin: 0; font-size: var(--font-lg); font-weight: 600; line-height: var(--line-tight); font-variant-numeric: tabular-nums; }
-.tempo { display: flex; flex: 1 1 220px; min-width: 0; align-items: center; gap: var(--space-4); font-size: var(--font-sm); font-weight: 600; }
-.tempo input[type='range'] { flex: 1; min-width: 80px; }
-.presets { display: flex; padding: var(--space-1); gap: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--page); }
-.presets button { min-height: 32px; padding: 0 var(--space-4); border-color: transparent; border-radius: var(--radius-xs); background: transparent; }
-.presets button[aria-pressed='true'] { background: var(--accent); }
-.settings { display: flex; flex: 1 0 100%; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-7); }
-.settings label, .settings .slider { display: grid; gap: var(--space-1); font-size: var(--font-xs); font-weight: 500; line-height: var(--line-tight); color: var(--text-muted); }
-.settings label > :is(input, select, span:has(input)) { color: var(--text); }
-.settings input[type='range'] { width: 104px; height: var(--control); }
-.settings output { font-variant-numeric: tabular-nums; }
-.more { display: none; }
+.main { display: flex; flex: 1 0 100%; align-items: center; gap: var(--space-3) var(--space-9); min-width: 0; }
+.extra { display: contents; }
+
+.controls { display: flex; align-items: center; gap: var(--space-4); }
+.play { width: 52px; height: 52px; padding: 0; border-radius: var(--radius-pill); }
+.play[data-sounding] { box-shadow: var(--active-glow); }
+.segments { display: flex; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--page); }
+.segments button { min-height: 32px; padding: 0 var(--space-5); border-color: transparent; border-radius: var(--radius-xs); background: transparent; }
+.segments button[aria-pressed='true'] { background: var(--accent); }
+
+.readouts, .readouts dl { display: flex; align-items: stretch; gap: var(--space-8); margin: 0; }
+.readouts dl > div { min-width: 3.2em; }
+.readouts dt, .bpm > span:first-child { display: block; font-size: var(--font-xs); font-weight: 500; line-height: var(--line-tight); color: var(--text-muted); }
+.readouts dd, .bpm input[type='number'] { margin: 0; font-size: var(--font-3xl); font-weight: 700; line-height: var(--line-tight); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.bpm input[type='number'] {
+  width: 2.6em;
+  min-height: 0;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-xs);
+  appearance: textfield;
+}
+.bpm input::-webkit-inner-spin-button, .bpm input::-webkit-outer-spin-button { margin: 0; appearance: none; }
+.bar .tempo { flex: 1 1 120px; min-width: 80px; }
+.mixerButton[aria-expanded='true'] { border-color: var(--accent-text); color: var(--accent-text); }
+
+.song { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-7); }
+.song > :is(label, span) { display: inline-flex; align-items: center; gap: var(--space-3); font-size: var(--font-sm); font-weight: 500; color: var(--text-muted); }
+.song > label > * { color: var(--text); }
+.mixer {
+  display: none;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4) var(--space-9);
+  padding: var(--space-5) var(--space-7);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--page);
+}
+.open .mixer { display: flex; }
+.mixer label { display: grid; gap: var(--space-1); font-size: var(--font-xs); font-weight: 500; line-height: var(--line-tight); color: var(--text-muted); }
+.mixer label > :is(input, select, span:has(input)) { color: var(--text); }
+.mixer input[type='range'] { width: 128px; height: var(--control); }
+.mixer output { font-variant-numeric: tabular-nums; }
+/* The strip comes early for phones. With room, it ends the second row. */
+.bar > [data-testid='beats'] { order: 1; }
+.mixer, .error { order: 2; }
+
 .error { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); flex-basis: 100%; }
 /* Hangs below the bars, so that nothing moves while sounds load. */
 .loading {
@@ -43,31 +74,35 @@
 }
 .loading:empty { display: none; }
 
-/* Without room for one line, the tempo moves down beside its presets. */
-@media (width < 1240px) {
-  .main .tempo { order: 1; flex-basis: 260px; }
-  .presets { order: 2; }
-  .settings { order: 3; column-gap: var(--space-5); }
-  .settings input[type='range'] { width: 84px; }
-  .error { order: 4; }
-}
-/* On tablets the settings row waits behind More, which leaves two rows. */
 @media (width < 1024px) {
-  .more { display: inline-flex; margin-left: auto; }
-  .extra:not(.open) .settings { display: none; }
+  .main { column-gap: var(--space-7); }
+  .readouts, .readouts dl { gap: var(--space-5); }
+  .stop { width: var(--control); padding: 0; }
+  .stop span, .mixerButton span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mixerButton { width: var(--control); padding: 0; }
 }
+@media (width < 860px) {
+  .main { flex-wrap: wrap; }
+  .controls { flex: 1; }
+  .readouts { order: 1; }
+  .mixerButton { order: 2; }
+  .bar .tempo { order: 3; }
+}
+/* On phones the second row also waits behind the mixer button. */
 @media (width < 640px) {
-  .bar { display: grid; padding-block: var(--space-2); gap: var(--space-2); }
-  .main { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-  .voices { flex: 1 0 100%; flex-wrap: nowrap; }
-  .voices button { flex: 1 1 0; min-width: 0; padding: 0 var(--space-1); gap: var(--space-1); }
-  .voices .verb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .readout { flex: 1 0 100%; justify-content: space-between; gap: var(--space-3); }
-  .readout div { display: flex; align-items: baseline; gap: var(--space-2); }
-  .readout dd { font-size: var(--font-sm); }
-  .tempo { gap: var(--space-3); }
-  .main .tempo { order: 0; flex-basis: 150px; }
-  .more { margin-left: 0; }
+  .bar { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: var(--space-2); gap: var(--space-2); }
+  .main { gap: var(--space-2) var(--space-3); }
+  .controls { gap: var(--space-2); }
+  .play { width: 44px; height: 44px; }
+  .mixerButton { order: 1; }
+  .readouts { order: 2; }
+  .controls .segments { flex: 1; }
+  .controls .segments button { flex: 1; min-width: 0; padding: 0 var(--space-1); }
+  .readouts, .readouts dl { gap: var(--space-4); }
+  .readouts dl > div { min-width: 2.4em; }
+  .readouts dd, .bpm input[type='number'] { font-size: var(--font-xl); }
+  .bar .tempo { flex-basis: 70px; min-width: 60px; }
+  .bar > [data-testid='beats'] { flex: none; order: 0; height: var(--space-7); }
   .extra { display: none; }
   .extra.open {
     display: grid;
@@ -77,6 +112,5 @@
     padding: var(--space-3) var(--space-1);
     border-top: 1px solid var(--border);
   }
-  .presets { flex-wrap: wrap; justify-self: start; }
-  .settings { gap: var(--space-5) var(--space-7); }
+  .song .segments { flex-wrap: wrap; }
 }

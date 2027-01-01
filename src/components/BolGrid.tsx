@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { Fragment, memo, useMemo } from 'react';
 import type { Section } from '../domain/composition';
 import type { Cell } from '../domain/notation';
 import type { Mark, Taal } from '../domain/taals';
@@ -31,7 +31,9 @@ export const BolGrid = memo(function BolGrid({ section, taal, onCellClick, selec
       <>
         <span className="sr-only">{`Matra ${matra}, ${bols}`}</span>
         <span className={styles.matra} aria-hidden="true">{matra}</span>
-        <span className={styles.bols} aria-hidden="true" data-strokes={cell.strokes.length}>{bols}</span>
+        <span className={styles.bols} aria-hidden="true" data-strokes={cell.strokes.length}>
+          {cell.strokes.length === 1 ? bols : cell.strokes.map((s, i) => <Fragment key={i}>{i > 0 && ' '}<span className={styles.sub} data-rest={s === null || undefined}>{s ?? 'S'}</span></Fragment>)}
+        </span>
       </>
     );
     return onCellClick && index < phrase.length

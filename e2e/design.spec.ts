@@ -63,13 +63,13 @@ test('images reserve their space and are described', async ({ page }) => {
   }
 });
 
-test('on a phone each vibhag has its own row and More closes with Escape', async ({ page }) => {
+test('on a phone each vibhag has its own row and the mixer closes with Escape', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/#/student');
   await page.getByLabel('Composition').selectOption({ label: 'Teentaal Theka' });
   const tops = await page.locator('[data-row]').first().locator('[data-vibhag]').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(4);
-  const more = page.getByRole('button', { name: 'More' });
+  const more = page.getByRole('button', { name: 'Mixer' });
   await more.click();
   await page.getByLabel('Lehra volume').focus();
   await page.keyboard.press('Escape');

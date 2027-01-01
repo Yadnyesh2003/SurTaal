@@ -1,4 +1,5 @@
 .main {
+  overflow-x: clip; /* the glow behind the picture may reach past a phone's edge */
   display: grid;
   grid-template: 'intro picture' 1fr 'choices picture' auto 'benefits benefits' auto 'note note' auto / minmax(0, 1fr) minmax(0, 1.1fr);
   gap: var(--space-9) var(--space-10);
@@ -9,8 +10,16 @@
 .intro { grid-area: intro; align-self: end; display: grid; gap: var(--space-5); }
 .intro h1 { font-size: var(--font-4xl); font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
 .intro p { max-width: 34em; font-size: var(--font-lg); color: var(--text-muted); }
-.picture {
-  grid-area: picture;
+.picture { position: relative; isolation: isolate; grid-area: picture; }
+.picture::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -14%;
+  background: radial-gradient(closest-side, var(--hero-glow) 62%, transparent);
+  pointer-events: none;
+}
+.picture img {
   width: 100%;
   height: 100%;
   min-height: 440px;
@@ -21,19 +30,23 @@
   background: var(--muted-cell);
 }
 .choices { grid-area: choices; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-7); }
-.choices section { display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-4); }
+.choices section { display: grid; grid-template-rows: auto auto 1fr auto; gap: var(--space-4); transition: transform 160ms ease-out, border-color 160ms, box-shadow 160ms; }
+@media (hover: hover) { .choices section:hover { border-color: var(--accent); box-shadow: var(--shadow-1); transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .choices section:hover { transform: none; } }
+.choices .primary { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.badge { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-text); }
 .choices p { font-size: var(--font-sm); }
 .choices a { white-space: normal; text-align: center; }
 .benefits { grid-area: benefits; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-9); margin: 0; padding: var(--space-9) 0 0; border-top: 1px solid var(--border); list-style: none; }
 .benefits li { display: flex; gap: var(--space-5); }
-.benefits svg { color: var(--accent); }
+.benefits svg { color: var(--accent-text); }
 .benefits h2 { font-size: var(--font-md); margin-bottom: var(--space-1); }
 .benefits p { font-size: var(--font-sm); }
 .note { grid-area: note; font-size: var(--font-sm); }
 
 @media (width < 1024px) {
   .main { grid-template: 'intro' auto 'choices' auto 'picture' auto 'benefits' auto 'note' auto / minmax(0, 1fr); padding-top: var(--space-9); }
-  .picture { height: auto; min-height: 0; }
+  .picture img { height: auto; min-height: 0; }
 }
 @media (width < 640px) {
   .main { gap: var(--space-8); }

@@ -11,7 +11,7 @@
 
 ### Design intent
 
-Build a sleek, modern, warm-toned SurTaal interface using **Design 2's Inter typography and cream / maroon / charcoal color identity**, while retaining **Design 1's structured, compact, card-based grid layout and the exact practice-workspace hierarchy defined in the SurTaal specification**.
+Build a sleek, modern SurTaal practice instrument using **Design 2's Inter typography and the modern studio palette of section 3.2**, while retaining **Design 1's structured, compact, card-based grid layout and the exact practice-workspace hierarchy defined in the SurTaal specification**.
 
 SurTaal is a tabla practice application, not a marketing-only website. The interface must prioritize reading bols, understanding taal structure, controlling playback, and editing compositions. Visual polish must never reduce the clarity or usable area of the bol grid.
 
@@ -47,15 +47,12 @@ The design must preserve these existing product decisions:
 
 ### 2.1 Design 2 visual identity
 
-Use a warm, restrained palette:
+Use the "modern studio" palette:
 
-- Warm near-white page background.
-- Soft ivory raised surfaces.
-- Deep brown primary text.
-- Muted warm-grey secondary text.
-- Deep maroon accent in light theme.
-- Warm coral accent in dark theme.
-- Charcoal / near-black dark surfaces.
+- Dark theme: obsidian page, charcoal-indigo cards, tabla-amber accent.
+- Light theme: clean off-white page, white cards, rich amber accent.
+- Vermilion marks sam, amber marks taali, and dashed sky blue marks khali, in both themes.
+- Glow is reserved for what is sounding now, and for the landing picture.
 
 The result should feel like a contemporary music practice tool with subtle Indian classical character—not a festival poster, ornate traditional theme, or generic SaaS dashboard.
 
@@ -73,7 +70,7 @@ Use a structured, information-dense layout:
 - Instructor notation editor and bol keyboard must be integrated into the relevant section workflow.
 - On narrow screens, the transport collapses and the bol grid adapts to one vibhag per row.
 
-Do not copy Design 1's navy / purple palette. Do not copy visual styling from the legacy `player.html`.
+Do not copy visual styling from the legacy `player.html`.
 
 ### 2.3 Overall aesthetic
 
@@ -81,7 +78,7 @@ The UI should be:
 
 - Sleek and modern, with calm surfaces and deliberate spacing.
 - Content-first, with the bol grid receiving the strongest visual priority.
-- Warm rather than sterile; use cream, brown, maroon, and charcoal tones.
+- Energetic rather than sterile: dark studio surfaces with amber light.
 - Consistent: use semantic tokens for every color, spacing, radius, typography, border, and shadow.
 - Restrained: use gradients, glass effects, glow, ornament, and animation only when they improve hierarchy or feedback.
 - Responsive without turning the desktop interface into a completely different product on mobile.
@@ -132,41 +129,55 @@ The following values define the intended Design 2 identity and the approved SurT
 
 | Semantic token | Value | Usage |
 |---|---|---|
-| `--page` | `#fffdf8` | Main application background |
-| `--card` | `#fff8ec` | Cards, panels, raised content |
-| `--text` | `#241b18` | Primary text |
-| `--text-muted` | `#756761` | Secondary text and supporting labels |
-| `--accent` | `#8b3729` | Primary actions, selected states, links |
-| `--on-accent` | `#ffffff` | Text/icons on accent fills |
-| `--border` | `#e7ddd0` | Subtle card and section borders |
-| `--control-border` | `#9a877e` | Input and control boundaries |
-| `--focus` | `#8b3729` | Keyboard focus indicator |
-| `--error` | `#a3261b` | Error text, icons, and error borders |
-| `--success` | `#286747` | Confirmed success feedback |
-| `--warning` | `#80520e` | Draft and caution status |
-| `--active-cell` | `#f0d8ce` | Active matra background |
-| `--active-cell-outline` | `#8b3729` | Active matra outline |
-| `--muted-cell` | `#f2ece3` | Rest / neutral grid cell |
+| `--page` | `#f8f9fa` | Main application background |
+| `--card` | `#ffffff` | Cards, panels, raised content |
+| `--pad` | `#ffffff` | Matra pads and secondary buttons |
+| `--text` | `#14161d` | Primary text |
+| `--text-muted` | `#566072` | Secondary text and supporting labels |
+| `--accent` | `#d97706` | Accent fills: primary actions, selected states, taali marker |
+| `--accent-text` | `#b45309` | Accent used as text or icon: links, wordmark |
+| `--on-accent` | `#0d0e12` | Text/icons on accent fills |
+| `--sam` | `#dc2626` | Sam marker |
+| `--on-sam` | `#ffffff` | Text on the sam marker |
+| `--khali` | `#0284c7` | Khali marker (always with a dashed line) |
+| `--border` | `#e2e8f0` | Subtle card and section borders |
+| `--control-border` | `#7b8698` | Input and control boundaries |
+| `--focus` | `#b45309` | Keyboard focus indicator |
+| `--error` | `#b91c1c` | Error text, icons, and error borders |
+| `--on-error` | `#ffffff` | Text on error fills |
+| `--success` | `#15703d` | Confirmed success feedback |
+| `--warning` | `#92500a` | Draft and caution status |
+| `--active-cell` | `#fef3c7` | Active matra background |
+| `--active-cell-outline` | `#b45309` | Active matra outline |
+| `--muted-cell` | `#f1f4f8` | Rest / neutral grid cell |
 
-#### Dark theme
+#### Dark theme (the standout look)
 
 | Semantic token | Value | Usage |
 |---|---|---|
-| `--page` | `#090909` | Main application background |
-| `--card` | `#191412` | Cards, panels, raised content |
-| `--text` | `#fff8ec` | Primary text |
-| `--text-muted` | `#b9aaa3` | Secondary text and supporting labels |
-| `--accent` | `#e58f7b` | Primary actions, selected states, links |
-| `--on-accent` | `#090909` | Text/icons on accent fills |
-| `--border` | `#40332e` | Subtle card and section borders |
-| `--control-border` | `#7d6d66` | Input and control boundaries |
-| `--focus` | `#e58f7b` | Keyboard focus indicator |
-| `--error` | `#ff9c8f` | Error text, icons, and error borders |
-| `--success` | `#82c99e` | Confirmed success feedback |
-| `--warning` | `#e9bd72` | Draft and caution status |
-| `--active-cell` | `#4a2922` | Active matra background |
-| `--active-cell-outline` | `#e58f7b` | Active matra outline |
-| `--muted-cell` | `#28211e` | Rest / neutral grid cell |
+| `--page` | `#0d0e12` | Main application background |
+| `--card` | `#171923` | Cards, panels, raised content |
+| `--pad` | `#1f2230` | Matra pads and secondary buttons |
+| `--text` | `#f8fafc` | Primary text |
+| `--text-muted` | `#a3abbf` | Secondary text and supporting labels |
+| `--accent` | `#f59e0b` | Accent fills: primary actions, selected states, taali marker |
+| `--accent-text` | `#f59e0b` | Accent used as text or icon: links, wordmark |
+| `--on-accent` | `#0d0e12` | Text/icons on accent fills |
+| `--sam` | `#ef4444` | Sam marker |
+| `--on-sam` | `#0d0e12` | Text on the sam marker |
+| `--khali` | `#38bdf8` | Khali marker (always with a dashed line) |
+| `--border` | `#282c3a` | Subtle card and section borders |
+| `--control-border` | `#6f7891` | Input and control boundaries |
+| `--focus` | `#fbbf24` | Keyboard focus indicator |
+| `--error` | `#f87171` | Error text, icons, and error borders |
+| `--on-error` | `#0d0e12` | Text on error fills |
+| `--success` | `#4ade80` | Confirmed success feedback |
+| `--warning` | `#fbbf24` | Draft and caution status |
+| `--active-cell` | `#46300b` | Active matra background |
+| `--active-cell-outline` | `#f59e0b` | Active matra outline |
+| `--muted-cell` | `#12141b` | Rest / neutral grid cell |
+
+`--accent` is for fills and markers only. In the light theme it is too pale for text, so text and icons use `--accent-text`. `--active-glow` is the soft light around what is sounding, `--hero-glow` the light behind the landing picture.
 
 **Contrast requirement:** The approved text pairings must meet WCAG 2.2 AA (4.5:1 for normal text and 3:1 for large text and non-text UI boundaries). Recalculate contrast whenever a token changes. Do not assume that a visually similar tint has the same contrast. Active-cell text must remain readable in both themes. The active state must use more than color alone: add an outline and a non-color cue such as a clear active marker or accessible state.
 
@@ -205,7 +216,7 @@ Use the scale consistently. Do not create one-off spacing values for individual 
 
 Use soft, low-contrast elevation. Avoid heavy drop shadows on every card.
 
-- `--shadow-1`: subtle warm shadow for floating menus and raised panels.
+- `--shadow-1`: subtle shadow for floating menus and raised panels.
 - `--shadow-2`: stronger shadow only for dialogs and the mobile bol keyboard drawer.
 
 Cards should primarily be distinguished by surface color and border, not by stacked shadows.
@@ -220,7 +231,7 @@ Cards should primarily be distinguished by surface color and border, not by stac
 - Main content must account for the combined fixed header and transport height using layout variables or measured offsets; do not hardcode an assumed offset into individual sections.
 - Primary responsive breakpoints: 1024px, 768px, and 640px. Add a narrower 375px and 320px QA viewport.
 
-The desktop transport may wrap into multiple compact rows. At widths below 640px, it must collapse to Play, Stop, and BPM with the remaining controls in a **More** drawer. At 375×812, the transport must occupy no more than 25% of viewport height.
+The desktop transport may wrap into multiple compact rows. At widths below 640px, it must collapse to Play, Stop, and BPM with the remaining controls in the **Mixer** drawer. At 375×812, the transport must occupy no more than 25% of viewport height.
 
 ---
 
@@ -268,8 +279,8 @@ Desktop layout:
 ┌─────────────────────────────────────────────────────────────────────┐
 │ Fixed header: SurTaal · Instructor / Student · Composition · Theme  │
 ├─────────────────────────────────────────────────────────────────────┤
-│ Fixed transport: Tabla · Lehra · Both · Stop · position · BPM       │
-│ BPM presets · Lay · Taal · Lehra · Sa · Sur · Volume                │
+│ Fixed transport: Play/Pause · [Tabla|Lehra|Both] · Stop · position · │
+│ BPM · Mixer / presets · Taal · Lay · beat strip                     │
 └─────────────────────────────────────────────────────────────────────┘
   Main workspace
   ┌─────────────────────────────────────────────────────────────────┐
@@ -303,14 +314,15 @@ The transport bar is fixed under the header on desktop and must remain visible w
 
 Desktop controls, in priority order:
 
-1. Tabla, Lehra, Both, Stop.
-2. Avartan, Matra, and Lay readouts.
-3. BPM slider and numeric value.
+1. One round Play/Pause button, a Tabla | Lehra | Both choice, and Stop. Space does what the round button does.
+2. Large Avartan, Matra, Lay, and BPM readouts. The BPM readout is the number field itself.
+3. BPM slider.
 4. Vilambit, Madhya, Drut, Ati drut presets.
-5. Lay mode and avartans-per-lay.
-6. Taal and matra configuration.
-7. Lehra and Sa selectors.
-8. Sur, tabla volume, and lehra volume.
+5. Taal and lay mode.
+6. The beat strip: one dot for each matra, grouped by vibhag, with sam highlighted.
+7. Behind the **Mixer** button: avartans-per-lay, Sur, lehra, Sa, tabla volume, and lehra volume.
+
+Pause keeps the place in the piece. Stop goes back to the start.
 
 The interface must preserve the specified values and behavior:
 
@@ -325,7 +337,7 @@ The interface must preserve the specified values and behavior:
 On mobile:
 
 - Keep Play, Stop, and BPM visible.
-- Put remaining transport settings in a clearly labeled **More** drawer.
+- Put remaining transport settings in the **Mixer** drawer.
 - The drawer must be keyboard accessible and scroll independently if its contents exceed the viewport.
 - Do not allow the transport to obscure the active bol row.
 
@@ -352,7 +364,7 @@ Each section card must contain:
 - Tihai / Chakradhar landing label when applicable.
 - A clear empty state when the section has no bols.
 
-The section card must not visually overwhelm the grid. Use a subtle border, warm raised surface, consistent radius, and compact header.
+The section card must not visually overwhelm the grid. Use a subtle border, raised surface, consistent radius, and compact header.
 
 Section names must follow the composition structure in the spec. Do not invent new composition types or change minimum / maximum section rules.
 
@@ -363,13 +375,14 @@ The bol grid is the core product interface and must receive the highest visual p
 - One cell represents one matra.
 - Vibhag boundaries must be visually distinct.
 - Sam, taali, and khali markers must be visible and consistently positioned.
-- Bols sharing one beat (for example `[dha dha]`) must remain within one cell and be visually grouped.
+- Each matra is a pad: its number small and muted at the top left, its bol large and centered.
+- Bols sharing one beat (for example `[dha dha]`) must remain within one cell, as one pill each in playing order.
 - A rest (`S`) must be distinguishable from an empty/unwritten cell.
 - Empty sections must display **No bols yet** rather than a blank unexplained area.
 - A chakradhar must show all three repeats and identify the sam landing.
 - Long compositions must wrap into rows without losing the relationship between rows and vibhags.
 - On screens below 640px, each row must show one vibhag.
-- The active cell must use accent fill, a strong outline, and an additional visual cue. Do not rely on color alone.
+- The active cell must use accent fill, a strong outline, a soft glow, and an additional visual cue. It grows slightly (1.04) unless reduced motion is preferred. Do not rely on color alone.
 - Active-row auto-scroll must place the row below the fixed bars.
 - Manual wheel, touch, or paging-key scroll pauses following and reveals a **Follow** action.
 - Reduced-motion preferences disable smooth scrolling.
@@ -443,7 +456,7 @@ Keyboard, pointer, and touch:
 
 ### 5.3 Transport controls
 
-- Play, Lehra, Both, and Stop must have clear labels and distinguishable states.
+- Play/Pause, Tabla, Lehra, Both, and Stop must have clear labels and distinguishable states.
 - Active playback state must not be indicated by color alone; include text, icon state, or `aria-pressed`.
 - The Avartan, Matra, and Lay readouts must use tabular numerals.
 - Rapid BPM changes must not cause visual flicker or misleading readouts.
@@ -549,7 +562,7 @@ Do not add an image merely to fill space. If the landing layout works better wit
 
 ### Mobile (below 640px)
 
-- Transport reduces to Play, Stop, and BPM; other settings are in More.
+- Transport reduces to Play, Stop, and BPM; other settings are in the Mixer.
 - One vibhag per grid row.
 - Section cards use compact padding.
 - Bol keyboard docks at the bottom and scrolls internally.
@@ -686,7 +699,7 @@ Do not rename these concepts to generic terms such as "track", "measure", or "pl
 
 Prefer explicit labels:
 
-- **Play Tabla**
+- **Play** / **Pause**
 - **Play Lehra**
 - **Play Both**
 - **Stop**
@@ -719,7 +732,6 @@ Do not claim that instructor items are shared across devices. Explain browser-lo
 
 The implementation must not:
 
-- Use the old navy / purple palette from Design 1.
 - Use raw hex colors outside `src/styles/tokens.css`.
 - Use typography, color, spacing, radius, or shadow values that bypass the token system.
 - Use TaalMala branding or name anywhere in the UI.
@@ -749,7 +761,7 @@ The implementation must not:
 1. Keep the existing React + TypeScript + Vite + Zustand + hash-router architecture.
 2. Keep domain and audio modules independent of React and the store.
 3. Keep CSS variables in `src/styles/tokens.css`; component styles consume semantic variables.
-4. Use Design 2's Inter family and warm palette, with the light/dark role mapping in this document.
+4. Use Design 2's Inter family and the palette, with the light/dark role mapping in this document.
 5. Preserve Design 1's card-and-grid structure and the precise screen hierarchy in the SurTaal technical spec.
 6. Keep the fixed header and fixed transport behavior; do not replace them with a static marketing navigation.
 7. Keep the current composition data model, notation parser, section rules, shared audio clock, and localStorage behavior.
@@ -765,7 +777,7 @@ The implementation must not:
 ### Visual system
 
 - [ ] Inter is bundled and applied consistently.
-- [ ] Light and dark themes use the approved warm palette.
+- [ ] Light and dark themes use the approved palette.
 - [ ] Theme switching changes colors only, not layout geometry.
 - [ ] All component styles use semantic tokens.
 - [ ] No raw hex values exist outside `tokens.css`.
@@ -776,7 +788,7 @@ The implementation must not:
 
 - [ ] Header is fixed and displays SurTaal, page context, composition, and theme switch.
 - [ ] Transport is fixed directly below the header on desktop.
-- [ ] Mobile transport shows Play, Stop, BPM, and a More drawer.
+- [ ] Mobile transport shows Play, Stop, BPM, and a Mixer drawer.
 - [ ] Library toolbar separates preset selection from item actions.
 - [ ] Composition sections render as consistent cards.
 - [ ] Bol grids preserve matra cells and vibhag grouping.
@@ -817,4 +829,4 @@ The implementation must not:
 
 ---
 
-**Final design rule:** SurTaal must feel like a focused, modern Indian classical music practice instrument. The warm Design 2 visual identity provides the atmosphere; the structured Design 1 layout keeps the practice workflow precise, readable, and fast.
+**Final design rule:** SurTaal must feel like a focused, modern Indian classical music practice instrument. The studio palette provides the atmosphere; the structured Design 1 layout keeps the practice workflow precise, readable, and fast.

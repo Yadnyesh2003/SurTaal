@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import type { LayMode } from '../domain/composition';
+import type { Taal } from '../domain/taals';
 import { MAX_BPM, MIN_BPM, TEMPOS, tempoAt } from '../domain/tempo';
 import { usePlayhead } from '../hooks/usePlayhead';
-import { usePlayer } from '../store/player';
+import { usePlayer, type PlayMode } from '../store/player';
 import type { Playhead } from '../audio/engine';
+import { BeatStrip } from './BeatStrip';
 import { Icon } from './Icon';
 import { NumberField } from './NumberField';
 import styles from './TransportBar.module.css';
@@ -15,76 +17,111 @@ const LAYS: [LayMode, string][] = [
   ['auto-1-2', '1x, then 2x'],
   ['auto-1-2-4', '1x, 2x, then 4x'],
 ];
+const MODES: [PlayMode, string][] = [['tabla', 'Tabla'], ['lehra', 'Lehra'], ['both', 'Both']];
 const SA = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const CONTROLS = 'input, textarea, select, button, a, [contenteditable], [role=dialog]';
 
-export function TransportBar({ taalControl }: { taalControl?: ReactNode }) {
-  const { settings: s, status, tablaOn, lehraOn, busy, loading, error, retry, lehras, update, play, toggleVoice, stop } = usePlayer();
+/** Starts, pauses or carries on. While the first sounds load, it cancels. */
+function togglePlay(mode: PlayMode): void {
+  const { status, paused, play, pause, resume, stop } = usePlayer.getState();
+  if (status === 'stopped') void play(mode);
+  else if (status === 'loading') stop();
+  else if (paused) resume();
+  else pause();
+}
+
+export function TransportBar({ taal, taalControl }: { taal: Taal; taalControl?: ReactNode }) {
+  const { settings: s, status, paused, tablaOn, lehraOn, busy, loading, error, retry, lehras, update, play, stop } = usePlayer();
   const [head, setHead] = useState<Playhead | null>(null);
-  const [more, setMore] = useState(false);
-  const moreButton = useRef<HTMLButtonElement>(null);
+  const [mixer, setMixer] = useState(false);
+  const mixerButton = useRef<HTMLButtonElement>(null);
   usePlayhead(setHead);
 
-  const lastMode = useRef<'tabla' | 'lehra' | 'both'>('tabla');
+  const [chosen, setChosen] = useState<PlayMode>('tabla');
+  const heard: PlayMode = tablaOn && lehraOn ? 'both' : lehraOn ? 'lehra' : 'tabla';
+  // While new sounds load, the choice is shown at once. After that, what is really playing.
+  const mode = status === 'playing' && !busy ? heard : chosen;
   useEffect(() => {
-    if (status === 'playing') lastMode.current = tablaOn && lehraOn ? 'both' : lehraOn ? 'lehra' : 'tabla';
-  }, [status, tablaOn, lehraOn]);
+    if (status === 'playing') setChosen(heard);
+  }, [status, heard]);
+  const choose = (next: PlayMode) => {
+    setChosen(next);
+    if (status !== 'stopped') void play(next);
+  };
+
+  const onSpace = useEffectEvent((e: KeyboardEvent) => {
+    if (e.code !== 'Space' || e.defaultPrevented || (e.target as Element).closest?.(CONTROLS)) return;
+    e.preventDefault();
+    if (!e.repeat) togglePlay(mode);
+  });
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || e.defaultPrevented || (e.target as Element).closest?.(CONTROLS)) return;
-      e.preventDefault();
-      if (e.repeat) return;
-      const { status: now, stop: stopNow, play: playNow } = usePlayer.getState();
-      if (now === 'stopped') void playNow(lastMode.current);
-      else stopNow();
-    };
+    const onKey = (e: KeyboardEvent) => onSpace(e);
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const sounding = status === 'playing' && !paused;
+  const playLabel = status === 'loading' ? 'Cancel loading' : sounding ? 'Pause' : 'Play';
+
   return (
     <section aria-label="Playback" className={styles.bar}>
       <div className={styles.main}>
-        <div className={`${styles.group} ${styles.voices}`} aria-busy={busy}>
-          <button type="button" className="btn" aria-pressed={tablaOn} aria-busy={busy} onClick={() => void toggleVoice('tabla')}><Icon name={tablaOn ? 'playing' : 'play'} /><span><span className={styles.verb}>Play</span> Tabla</span></button>
-          <button type="button" className="btn" aria-pressed={lehraOn} aria-busy={busy} onClick={() => void toggleVoice('lehra')}><Icon name={lehraOn ? 'playing' : 'play'} /><span><span className={styles.verb}>Play</span> Lehra</span></button>
-          <button type="button" className="btn" aria-pressed={tablaOn && lehraOn} aria-busy={busy} onClick={() => void play('both')}><Icon name={tablaOn && lehraOn ? 'playing' : 'play'} /><span><span className={styles.verb}>Play</span> Both</span></button>
-          <button type="button" className="btn" disabled={status === 'stopped'} onClick={stop}><Icon name="stop" />Stop</button>
+        <div className={styles.controls}>
+          <button
+            type="button" className={`btn btn-primary ${styles.play}`} data-sounding={sounding || undefined} aria-busy={busy}
+            aria-label={playLabel} title={playLabel} onClick={() => togglePlay(mode)}
+          >
+            <Icon name={status === 'stopped' || paused ? 'play' : 'pause'} size={24} />
+          </button>
+          <div role="group" aria-label="What to play" className={styles.segments}>
+            {MODES.map(([value, name]) => (
+              <button key={value} type="button" className="btn" aria-pressed={mode === value} onClick={() => choose(value)}>{name}</button>
+            ))}
+          </div>
+          <button type="button" className={`btn ${styles.stop}`} aria-label="Stop" title="Stop" disabled={status === 'stopped'} onClick={stop}><Icon name="stop" /><span>Stop</span></button>
         </div>
-        <dl className={styles.readout}>
-          <div><dt>Avartan</dt><dd>{head?.avartan ?? '–'}</dd></div>
-          <div><dt>Matra</dt><dd>{head?.matra ?? '–'}</dd></div>
-          <div><dt>Lay</dt><dd>{head ? `${head.lay}x` : '–'}</dd></div>
-        </dl>
-        <div className={styles.tempo}>
-          <span aria-hidden="true">BPM</span>
-          <input type="range" aria-label="BPM" min={MIN_BPM} max={MAX_BPM} value={s.bpm} onChange={(e) => update({ bpm: Number(e.target.value) })} />
-          <NumberField label="BPM value" min={MIN_BPM} max={MAX_BPM} value={s.bpm} onCommit={(bpm) => update({ bpm })} />
+        <div className={styles.readouts}>
+          <dl>
+            <div><dt>Avartan</dt><dd>{head?.avartan ?? '–'}</dd></div>
+            <div><dt>Matra</dt><dd>{head?.matra ?? '–'}</dd></div>
+            <div><dt>Lay</dt><dd>{head ? `${head.lay}x` : '–'}</dd></div>
+          </dl>
+          <div className={styles.bpm}>
+            <span aria-hidden="true">BPM</span>
+            <NumberField label="BPM value" min={MIN_BPM} max={MAX_BPM} value={s.bpm} onCommit={(bpm) => update({ bpm })} />
+          </div>
         </div>
-        <button ref={moreButton} type="button" className={`btn ${styles.more}`} aria-expanded={more} aria-controls="transport-settings" onClick={() => setMore(!more)}>
-          {more ? 'Less' : 'More'}
+        <input type="range" aria-label="BPM" className={styles.tempo} min={MIN_BPM} max={MAX_BPM} value={s.bpm} onChange={(e) => update({ bpm: Number(e.target.value) })} />
+        <button
+          ref={mixerButton} type="button" className={`btn ${styles.mixerButton}`} aria-label="Mixer and settings" title="Mixer and settings"
+          aria-expanded={mixer} aria-controls="transport-song transport-mixer" onClick={() => setMixer(!mixer)}
+        >
+          <Icon name="sliders" size={18} /><span>Mixer</span>
         </button>
       </div>
+      <BeatStrip taal={taal} matra={head?.matra ?? null} />
       <div
-        id="transport-settings" className={`${styles.extra} ${more ? styles.open : ''}`}
+        className={`${styles.extra} ${mixer ? styles.open : ''}`}
         onKeyDown={(e) => {
-          if (e.key !== 'Escape' || !more) return;
-          setMore(false);
-          moreButton.current?.focus();
+          if (e.key !== 'Escape' || !mixer) return;
+          setMixer(false);
+          mixerButton.current?.focus();
         }}
       >
-        <div className={styles.presets} role="group" aria-label="Tempo presets">
-          {TEMPOS.map(({ name, start }) => (
-            <button key={name} type="button" className="btn" aria-pressed={tempoAt(s.bpm).name === name} onClick={() => update({ bpm: start })}>{name}</button>
-          ))}
-        </div>
-        <div className={styles.settings}>
+        <div id="transport-song" className={styles.song}>
+          <div className={styles.segments} role="group" aria-label="Tempo presets">
+            {TEMPOS.map(({ name, start }) => (
+              <button key={name} type="button" className="btn" aria-pressed={tempoAt(s.bpm).name === name} onClick={() => update({ bpm: start })}>{name}</button>
+            ))}
+          </div>
           {taalControl}
           <label>Lay
             <select className="field" value={s.layMode} onChange={(e) => update({ layMode: e.target.value as LayMode })}>
               {LAYS.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
             </select>
           </label>
+        </div>
+        <div id="transport-mixer" role="group" aria-label="Mixer" className={styles.mixer}>
           <label>Avartans per lay
             <NumberField label="Avartans per lay" min={1} max={64} value={s.avartansPerLay} onCommit={(n) => update({ avartansPerLay: Math.round(n) })} />
           </label>

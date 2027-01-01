@@ -27,6 +27,6 @@ test('fits a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   expect((await page.getByTestId('bars').boundingBox())!.height).toBeLessThanOrEqual(812 * 0.25);
   await expect(page.getByLabel('Lehra volume')).toBeHidden();
-  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Mixer' }).click();
   await expect(page.getByLabel('Lehra volume')).toBeVisible();
 });

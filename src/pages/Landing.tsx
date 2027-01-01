@@ -20,20 +20,24 @@ export function Landing() {
           <h1>Practise tabla with a steady lehra</h1>
           <p>SurTaal plays tabla compositions with a synchronized harmonium lehra, and shows every bol as you hear it.</p>
         </div>
-        <img
-          className={styles.picture} src={large} srcSet={`${small} 720w, ${large} 1440w`} sizes="(width < 1024px) 100vw, 640px"
-          width={1440} height={960} alt="A copper bayan and a wooden dayan, the two drums of a tabla, in front of a harmonium"
-        />
+        <div className={styles.picture}>
+          <img
+            src={large} srcSet={`${small} 720w, ${large} 1440w`} sizes="(width < 1024px) 100vw, 640px"
+            width={1440} height={960} alt="A copper bayan and a wooden dayan, the two drums of a tabla, in front of a harmonium"
+          />
+        </div>
         <div className={styles.choices}>
           <section className="card">
+            <span className={styles.badge}><Icon name="pencil" size={22} /></span>
             <h2>Instructor workspace</h2>
             <p className="muted">Write taals, kaydas, relas and chakradhars, then save them for practice.</p>
-            <Link className="btn btn-primary" to="/instructor">Open workspace</Link>
+            <Link className="btn" to="/instructor">Open workspace</Link>
           </section>
-          <section className="card">
+          <section className={`card ${styles.primary}`}>
+            <span className={styles.badge}><Icon name="headphones" size={22} /></span>
             <h2>Student practice</h2>
             <p className="muted">Choose a composition, follow the active matra and play along.</p>
-            <Link className="btn btn-primary" to="/student">Start practice</Link>
+            <Link className="btn btn-primary" to="/student">Start practice<Icon name="arrow" /></Link>
           </section>
         </div>
         <ul className={styles.benefits}>

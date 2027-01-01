@@ -21,18 +21,20 @@ const ratio = (a: string, b: string) => {
 describe.each([['light', ':root'], ['dark', "[data-theme='dark']"]])('%s theme', (_name, selector) => {
   const colors = block(selector);
   it.each(['page', 'card'])('text is readable on %s', (surface) => {
-    for (const role of ['text', 'text-muted', 'accent', 'error', 'success', 'warning'])
+    for (const role of ['text', 'text-muted', 'accent-text', 'error', 'success', 'warning'])
       expect(ratio(colors[role], colors[surface]), role).toBeGreaterThanOrEqual(4.5);
-    for (const role of ['control-border', 'focus'])
+    for (const role of ['control-border', 'focus', 'accent', 'sam', 'khali'])
       expect(ratio(colors[role], colors[surface]), role).toBeGreaterThanOrEqual(3);
   });
   it('text on accent is readable', () => {
     expect(ratio(colors['on-accent'], colors.accent)).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(colors['on-accent'], colors.error)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(colors['on-error'], colors.error)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(colors['on-sam'], colors.sam)).toBeGreaterThanOrEqual(4.5);
   });
   it('grid cells are readable, and the active one stands out', () => {
     expect(ratio(colors['text-muted'], colors['muted-cell'])).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(colors.text, colors['active-cell'])).toBeGreaterThanOrEqual(4.5);
+    for (const surface of ['pad', 'active-cell']) expect(ratio(colors.text, colors[surface])).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(colors['text-muted'], colors.pad)).toBeGreaterThanOrEqual(4.5);
     for (const surface of ['page', 'card', 'active-cell'])
       expect(ratio(colors['active-cell-outline'], colors[surface]), surface).toBeGreaterThanOrEqual(3);
   });

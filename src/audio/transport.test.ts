@@ -37,6 +37,29 @@ const run = (t: Transport, seconds: number, each?: () => void) => {
 beforeEach(() => { now = 5; });
 
 describe('Transport', () => {
+  it('carries on from where it was paused, without losing or repeating a stroke', () => {
+    const t = new Transport(() => now);
+    const b = beat();
+    t.addVoice('a', b.voice);
+    t.setEnabled('a', true);
+    t.start(97);
+    run(t, 3.3);
+    t.pause();
+    const at = t.position()!;
+    run(t, 10);
+    expect(t.position()).toBe(at);
+    expect(b.heard().at(-1)!.matra).toBeLessThanOrEqual(at);
+    t.resume(120);
+    const from = now + 0.05;
+    run(t, 5);
+    const heard = b.heard();
+    expect(heard.map((h) => h.matra)).toEqual(heard.map((_, i) => i));
+    heard.filter((h) => h.matra > at).forEach((h) => expect(h.when).toBeCloseTo(from + ((h.matra - at) * 60) / 120, 6));
+    t.pause();
+    t.stop();
+    expect(t.position()).toBeNull();
+  });
+
   it('sounds every matra once and on time', () => {
     const t = new Transport(() => now);
     const b = beat();
