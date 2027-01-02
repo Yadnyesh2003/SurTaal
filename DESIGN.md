@@ -409,6 +409,9 @@ Cell sizing must prioritize readable bols. Do not shrink cells until text become
 - Harmonium keys are ivory and black in both themes, and light up in the accent color while held. Each shows its swara and laptop key.
 - Below 800px the keys scroll sideways inside their card, with buttons for the lower, middle and upper octave.
 - A **Harmonium | Keyboard** switch shows the same keys as plain buttons by octave, like the bol keyboard. Both write into the grid at once.
+- **Full screen** covers the page with the keys, which take at least 60% of the height. Read-only lehras show the keys and **Exit** alone. While editing, one row of tools and one row with the status and the notation stay above them.
+- In full screen the key modes are one menu, tools become icons when the row is narrow, and Play sounds the lehra with the tabla. Keyboard mode has one octave in each row, and its buttons act on touch.
+- On phones full screen is in landscape. Where the browser cannot turn the screen, the view turns itself.
 - Recording must say in words whether it is counting in or recording. Undo must bring back what was there before.
 
 ### 4.10 Bol keyboard

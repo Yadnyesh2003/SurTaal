@@ -7,17 +7,17 @@ const OCTAVES = [['Lower', 0], ['Middle', 12], ['Upper', 24]] as const;
 const whitesBefore = (semitone: number) => LEHRA_KEYS.filter((k) => !k.black && k.semitone < semitone).length;
 
 /** The lehra keys as on a harmonium. */
-export function Harmonium(handlers: LehraKeyHandlers) {
+export function Harmonium({ fill, ...handlers }: LehraKeyHandlers & { fill?: boolean }) {
   const buttonProps = useLehraKeys(handlers);
   const keys = useRef<HTMLDivElement>(null);
   const scrollTo = (semitone: number) => {
     const box = keys.current!;
     box.scrollTo?.({ left: (box.scrollWidth * whitesBefore(semitone)) / whitesBefore(99) });
   };
-  useEffect(() => scrollTo(12), []);
+  useEffect(() => scrollTo(12), [fill]);
 
   return (
-    <div>
+    <div className={fill ? styles.fill : undefined}>
       <div className={styles.octaves} role="group" aria-label="Show octave">
         {OCTAVES.map(([name, from]) => <button key={name} type="button" className="btn" onClick={() => scrollTo(from)}>{name}</button>)}
       </div>

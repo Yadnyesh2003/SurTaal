@@ -182,7 +182,7 @@ Example, `assets/presets/teentaal_tite_kayda.json`:
 
 `-` holds the previous note, `[a b]` splits a matra, `S'` is the upper octave and `,N` the lower, `r g d n` are komal and `M'` is tivra. Notes go from `,S` to `g'`, so `M'` cannot mean upper Ma, and every note can be played in every Sa. The earlier spelling (`M#`, `N.`) is still read. These are drafts, not taken from a traditional source, and are labeled "draft" until a musician has checked them. There is at least one lehra each for 6, 7, 8, 10, 12 and 16 matras, and only lehras matching the current taal are offered. For a custom taal the lehra is off unless one matches its length.
 
-**Lehra editor** (`#/instructor/lehra`, instructor only): 28 harmonium keys, by screen or laptop. Keys write one note after another in a chosen length, or are recorded: one avartan of theka counts in, the next is recorded, snapped to 1, 1/2 or 1/4 matra. Each note holds until the next. The unsaved lehra can be played with the tabla. Lehras are saved in the browser under `surtaal.lehras.v1`, and imported and exported as JSON, one or a list.
+**Lehra editor** (`#/instructor/lehra`, instructor only): 28 harmonium keys, by screen or laptop. Keys write one note after another in a chosen length, or are recorded: one avartan of theka counts in, the next is recorded, snapped to 1, 1/2 or 1/4 matra. Each note holds until the next. The unsaved lehra can be played with the tabla. The keys have a full screen mode, in landscape on phones. Lehras are saved in the browser under `surtaal.lehras.v1`, and imported and exported as JSON, one or a list.
 
 ## 10. Bol keyboard
 
