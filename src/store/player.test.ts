@@ -28,11 +28,11 @@ it('applies the defaults of a new item', () => {
 });
 it('keeps settings within limits', () => {
   p().update({ bpm: 900 });
-  expect(p().settings.bpm).toBe(300);
+  expect(p().settings.bpm).toBe(450);
   p().update({ bpm: 1, avartansPerLay: 0, surCents: 5000 });
-  expect(p().settings).toMatchObject({ bpm: 20, avartansPerLay: 1, surCents: 600 });
+  expect(p().settings).toMatchObject({ bpm: 30, avartansPerLay: 1, surCents: 600 });
   p().update({ bpm: NaN });
-  expect(p().settings.bpm).toBe(20);
+  expect(p().settings.bpm).toBe(30);
 });
 it('plays the tabla', async () => {
   p().setComposition(piece());
@@ -85,7 +85,7 @@ it('reports missing samples and can try again', async () => {
   audio.failing.add('kre');
   p().setComposition(piece());
   await p().play('tabla');
-  expect(p()).toMatchObject({ status: 'stopped', error: expect.stringMatching(/could not load the tabla/i) });
+  expect(p()).toMatchObject({ status: 'stopped', error: expect.stringMatching(/tabla could not be loaded/i) });
   audio.failing.clear();
   await p().play('tabla');
   expect(p().status).toBe('playing');
@@ -131,7 +131,7 @@ it('keeps the tabla playing when the harmonium cannot load', async () => {
   p().setComposition(piece());
   await p().play('tabla');
   await p().toggleVoice('lehra');
-  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: false, error: expect.stringMatching(/harmonium/) });
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: false, error: expect.stringMatching(/Lehra could not be loaded/) });
   audio.failing.clear();
   await p().toggleVoice('lehra');
   expect(p()).toMatchObject({ lehraOn: true, error: null });
@@ -180,7 +180,7 @@ it('switches the lehra off when a new Sa cannot be loaded', async () => {
   audio.failing.add('h65');
   p().update({ saOffset: 5 });
   await settle();
-  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: false, error: expect.stringMatching(/harmonium/) });
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: false, error: expect.stringMatching(/Lehra could not be loaded/) });
 });
 
 it('plays both when lehra is added while the tabla is still loading', async () => {
@@ -202,4 +202,93 @@ it('does not claim to play when the only voice is removed while loading', async 
   p().update({ lehraId: null });
   await playing;
   expect(p().status).toBe('stopped');
+});
+
+it('names what is loading, and Retry brings the lehra back beside the tabla', async () => {
+  p().setComposition(piece());
+  await p().play('tabla');
+  audio.failing.add('h57');
+  const adding = p().play('both');
+  expect(p().loading).toBe('tabla');
+  await adding;
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: false, loading: null, retry: 'both' });
+  audio.failing.clear();
+  await p().play(p().retry!);
+  expect(p()).toMatchObject({ lehraOn: true, error: null, retry: null });
+});
+
+const playOut = async (seconds: number) => {
+  // The timer runs on real time; the fake audio clock is moved by hand.
+  for (let i = 0; i < seconds * 10; i++) {
+    audio.time += 0.1;
+    engine.tick();
+  }
+};
+it('stops tabla and lehra once the avartans are complete', async () => {
+  p().setComposition(piece(MUKH, { bpm: 240, lay: 'auto-1-2', avartansPerLay: 2 }));
+  await p().play('both');
+  await playOut(11); // 32 + 16 matras at 4 a second take 12 seconds
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: true });
+  await playOut(1.5);
+  expect(p()).toMatchObject({ status: 'stopped', tablaOn: false, lehraOn: false });
+  expect(audio.started.filter((s) => s.loop).every((s) => s.stoppedAt !== null && s.stoppedAt < 12.5)).toBe(true);
+  await p().play('tabla');
+  expect(p().status).toBe('playing');
+});
+it('keeps going while a part is looped, and a lehra alone never ends', async () => {
+  const c = piece(MUKH, { bpm: 240, avartansPerLay: 1 });
+  p().setComposition(c);
+  p().setLoop(c.sections[0].id);
+  await p().play('both');
+  await playOut(30);
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true, lehraOn: true });
+  p().setLoop(null);
+  await playOut(5);
+  expect(p().status).toBe('stopped');
+  await p().play('lehra');
+  await playOut(30);
+  expect(p().status).toBe('playing');
+  await p().toggleVoice('tabla');
+  expect(p()).toMatchObject({ status: 'playing', tablaOn: true });
+  await playOut(5);
+  expect(p().status).toBe('stopped');
+});
+
+const mine = { id: 'mine', name: 'Mine', taalIds: ['teentaal' as const], matras: 16, draft: false, notation: 'S - - - | P - - - | S - - - | P - - -' };
+it('offers saved lehras, and falls back when the chosen one is deleted', async () => {
+  const { useLehraLibrary } = await import('./lehraLibrary');
+  p().setComposition(piece());
+  useLehraLibrary.getState().save(mine);
+  expect(p().lehras.at(-1)).toEqual(mine);
+  expect(p().settings.lehraId).toBe('lehra-16');
+  p().update({ lehraId: 'mine' });
+  await p().play('lehra');
+  expect(reeds()).toEqual(new Set(['h49']));
+  useLehraLibrary.getState().remove('mine');
+  expect(p().settings.lehraId).toBe('lehra-16');
+  await settle();
+  expect(p()).toMatchObject({ status: 'playing', lehraOn: true, busy: false });
+});
+it('plays a lehra that is still being written, and every edit at once', async () => {
+  p().setComposition(piece());
+  p().setDraftLehra({ ...mine, notation: '' });
+  expect(p().settings.lehraId).toBe('mine');
+  await p().play('lehra');
+  expect(p()).toMatchObject({ status: 'stopped', error: 'This lehra has no notes yet.' });
+  p().setDraftLehra(mine);
+  await p().play('lehra');
+  p().setDraftLehra({ ...mine, notation: mine.notation.replace('S', 'G') });
+  await settle();
+  expect([...reeds()]).toEqual(['h49', 'h53']);
+  p().stop();
+  p().setDraftLehra(null);
+  expect(p().settings.lehraId).toBe('lehra-16');
+  expect(p().lehras.some((l) => l.id === 'mine')).toBe(false);
+});
+it('sounds a harmonium key until it is let go', async () => {
+  const { ready, release } = engine.pressNote(12);
+  await ready;
+  expect(audio.started.at(-1)).toMatchObject({ url: expect.stringContaining('h49'), loop: true, stoppedAt: null });
+  release();
+  expect(audio.started.at(-1)!.stoppedAt).not.toBeNull();
 });

@@ -11,7 +11,7 @@ test('the playing box stays in view and the bars stay put', async ({ page }) => 
   await page.getByLabel('Composition').selectOption({ label: 'Teentaal Tite Kayda' });
   await page.getByLabel('BPM value').fill('300');
   await page.getByLabel('BPM value').press('Enter');
-  await page.getByRole('button', { name: 'Tabla', exact: true }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
 
   for (const part of ['Mukh', 'Dohra', 'Palta 1']) {
     const active = page.getByRole('region', { name: part }).locator('[data-active]');

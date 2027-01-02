@@ -1,0 +1,111 @@
+.grid { display: grid; gap: var(--space-8); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-5) var(--space-5); }
+.vibhag {
+  --mark: var(--accent);
+  flex: var(--beats) 1 calc(var(--beats) * 50px);
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-3);
+  scroll-margin-top: calc(var(--bars-height, 0px) + var(--space-12) + var(--space-9));
+}
+.vibhag[data-mark='X'] { --mark: var(--sam); }
+.vibhag[data-mark='0'] { --mark: var(--khali); }
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  border-left: 3px solid var(--mark);
+  background: linear-gradient(to right, color-mix(in srgb, var(--mark) 12%, transparent), transparent 70%);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  line-height: var(--line-tight);
+  color: var(--text);
+}
+.vibhag[data-mark='0'] .head { border-left-style: dashed; }
+.mark {
+  display: inline-grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border: 1px solid var(--mark);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.vibhag[data-mark='X'] .mark { background: var(--sam); color: var(--on-sam); }
+.vibhag[data-mark='0'] .mark { border-style: dashed; }
+.repeat { margin-left: auto; }
+.cells { display: grid; grid-template-columns: repeat(var(--beats), minmax(0, 1fr)); gap: var(--space-2); }
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 76px;
+  padding: var(--space-8) 2px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--pad);
+  box-shadow: var(--shadow-pad);
+  color: var(--text);
+  text-align: center;
+  transition: transform 80ms ease-out, border-color 80ms, background-color 80ms, box-shadow 80ms;
+}
+button.cell { cursor: pointer; }
+@media (hover: hover) { .cell:hover { border-color: var(--mark); transform: translateY(-2px); } }
+button.cell:active { transform: translateY(0); }
+.cell[data-selected] { border-color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-text); }
+.matra {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-3);
+  font-size: var(--font-xs);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.bols { max-width: 100%; font-size: var(--font-xl); font-weight: 700; line-height: var(--line-tight); overflow-wrap: anywhere; }
+/* Several bols in one matra: one pill for each, in playing order. */
+.bols:not([data-strokes='1']) { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) 2px; width: 100%; font-size: var(--font-sm); }
+.sub { flex: 1 1 auto; padding: 1px 2px; border-radius: var(--space-2); background: color-mix(in srgb, var(--text) 9%, transparent); }
+.bols[data-strokes='4'] { display: grid; grid-template-columns: 1fr 1fr; }
+.sub[data-rest] { background: transparent; font-weight: 400; }
+.rest { background: var(--muted-cell); box-shadow: none; }
+.rest .bols { font-weight: 400; color: var(--text-muted); }
+/* The box being heard: fill, outline, size and a marker, so that it never depends on color alone. */
+.cell[data-active] {
+  z-index: 1;
+  border-color: var(--active-cell-outline);
+  background: var(--active-cell);
+  outline: 2px solid var(--active-cell-outline);
+  outline-offset: 0;
+  box-shadow: var(--active-glow);
+  transform: scale(1.04);
+}
+@media (prefers-reduced-motion: reduce) { .cell, .cell:hover, .cell[data-active] { transform: none; } }
+.cell[data-active] .matra, .cell[data-active] .bols { color: var(--text); }
+.cell[data-active] .matra { font-weight: 700; }
+.cell[data-active]::after {
+  content: '';
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-3);
+  border: solid transparent;
+  border-width: 5px 0 5px 8px;
+  border-left-color: var(--active-cell-outline);
+}
+.spacer { flex-basis: 0; }
+
+@media (width < 1080px) {
+  .vibhag[data-wide] { flex-basis: 45%; }
+  .spacer { display: none; }
+}
+/* Short vibhags go three to a row, so that none is left alone. */
+@media (width < 800px) { .vibhag:not([data-wide]) { flex-basis: 30%; } }
+@media (width < 640px) {
+  .vibhag:not([data-wide]), .vibhag[data-wide] { flex-basis: 100%; }
+}

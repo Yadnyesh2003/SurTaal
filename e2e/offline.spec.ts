@@ -5,7 +5,7 @@ test.skip(({ browserName }) => browserName === 'webkit' && process.platform === 
 test('keeps playing after the connection is lost', async ({ page, context }) => {
   await page.goto('/#/student');
   await page.getByLabel('Composition').selectOption({ label: 'Teentaal Theka' });
-  const tabla = page.getByRole('button', { name: 'Tabla', exact: true });
+  const tabla = page.getByRole('button', { name: 'Play', exact: true });
   await tabla.click();
   await expect(page.locator('[data-active]')).toHaveCount(1);
   await page.getByRole('button', { name: 'Stop' }).click();

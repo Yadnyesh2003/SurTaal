@@ -4,3 +4,9 @@ test-results/
 playwright-report/
 .superpowers/
 *.tsbuildinfo
+
+# Playwright
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

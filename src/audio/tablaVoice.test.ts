@@ -22,7 +22,7 @@ const run = (seconds: number) => {
 };
 const begin = (c: Composition, taal = TAALS.teentaal, bpm = 60) => {
   voice.setAccents(taal);
-  voice.setTimeline(buildTimeline(c));
+  voice.setTimeline(buildTimeline(c), true);
   transport.start(bpm);
 };
 /** Seconds after matra 0 */
@@ -36,7 +36,7 @@ beforeEach(() => {
     hits.push(hit);
     return () => { hits.splice(hits.indexOf(hit), 1); };
   }, () => transport.position());
-  transport = new Transport(() => now);
+  transport = new Transport(() => now, () => (transport.isEnabled('tabla') ? voice.end() : null));
   transport.addVoice('tabla', voice);
   transport.setEnabled('tabla', true);
 });
@@ -90,11 +90,11 @@ it('takes an edit of the same length at once, and a longer one on sam', () => {
   const taal = customTaal(4);
   begin(comp(taal, ['part', beats(4)]), taal);
   run(1.2);
-  voice.setTimeline(buildTimeline(comp(taal, ['part', beats(4, 'ke')])));
+  voice.setTimeline(buildTimeline(comp(taal, ['part', beats(4, 'ke')])), true);
   transport.refresh('tabla');
   run(1);
   expect(times('ke')[0]).toBe(2);
-  voice.setTimeline(buildTimeline(comp(taal, ['part', 'tin ' + beats(7, 'ra')])));
+  voice.setTimeline(buildTimeline(comp(taal, ['part', 'tin ' + beats(7, 'ra')])), true);
   transport.refresh('tabla');
   run(10);
   expect(times('tin')).toEqual([4, 12]);
@@ -106,4 +106,78 @@ it('adds the tuning to every stroke', () => {
   begin(comp(TAALS.teentaal, ['part', 'ghe ti']));
   run(2);
   expect(hits.map((h) => h.detune)).toEqual([60, 100]);
+});
+
+const piece4 = (notation = 'tin ti ti ti') => buildTimeline(comp(customTaal(4), ['part', notation]));
+const start4 = (loop: boolean, timeline = piece4()) => {
+  voice.setAccents(customTaal(4));
+  voice.setTimeline(timeline, loop);
+  transport.start(60);
+};
+
+it('ends after its avartans in the last lay', () => {
+  voice.setLay('auto-1-2-4', 4);
+  start4(false);
+  expect(voice.end()).toBe(16 + 8 + 4);
+  run(60);
+  expect(times('tin')).toEqual([0, 4, 8, 12, 16, 18, 20, 22, 24, 25, 26, 27]);
+  expect(transport.position()).toBeNull();
+});
+it('goes back to the first lay when looping', () => {
+  voice.setLay('auto-1-2', 2);
+  start4(true);
+  expect(voice.end()).toBeNull();
+  run(26);
+  expect(times('tin')).toEqual([0, 4, 8, 10, 12, 16, 20, 22, 24]);
+  expect([0, 8, 12, 20, 24].map((m) => voice.cellAt(m)!.lay)).toEqual([1, 2, 1, 2, 1]);
+});
+it('finishes the round when the loop is switched off, and carries on when it is switched on', () => {
+  voice.setLay('1', 2);
+  start4(false);
+  run(3);
+  voice.setTimeline(piece4(), true);
+  run(10);
+  expect(voice.end()).toBeNull();
+  voice.setTimeline(piece4(), false);
+  expect(voice.end()).toBe(16);
+  run(10);
+  expect(times('tin')).toEqual([0, 4, 8, 12]);
+});
+it('ends a tihai with its last stroke on sam', () => {
+  const taal = customTaal(4);
+  voice.setLay('1', 1);
+  start4(false, buildTimeline(comp(taal, ['tihai', 'ti ti ti ti tin'])));
+  run(12);
+  expect(times()).toEqual([0, 1, 2, 3, 4]);
+  expect(transport.position()).toBeNull();
+});
+it('sounds the landing on every round of a loop', () => {
+  voice.setLay('1', 1);
+  start4(true, buildTimeline(comp(customTaal(4), ['tihai', 'ti ti ti ti tin'])));
+  run(9);
+  expect(times('tin')).toEqual([4, 8]);
+});
+it('still ends at the end of the piece when the avartans change midway', () => {
+  const taal = customTaal(4);
+  voice.setLay('1', 1);
+  start4(false, buildTimeline(comp(taal, ['part', 'tin ti ti ti ti ti ti ti ti ti ti ti'])));
+  run(3);
+  voice.setLay('1', 2);
+  transport.refresh('tabla');
+  expect(voice.end()).toBe(24);
+});
+it('begins the piece in the current avartan when it joins a running lehra', () => {
+  voice.setLay('1', 1);
+  transport.setEnabled('tabla', false);
+  start4(false);
+  run(41.5);
+  voice.begin();
+  transport.setEnabled('tabla', true);
+  expect(voice.end()).toBe(44);
+});
+it('plays the last stroke of a tihai at the speed of the last lay', () => {
+  voice.setLay('2', 2);
+  start4(false, buildTimeline(comp(customTaal(4), ['tihai', 'ti ti ti ti [tin tin]'])));
+  run(8);
+  expect(times('tin')).toEqual([2, 2.25, 4, 4.25]);
 });

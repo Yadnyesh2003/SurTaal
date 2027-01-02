@@ -1,55 +1,104 @@
-/* Values from DESIGN.md. The dark theme maps the same roles onto its black surfaces. */
+/* The only file with raw colors. Values and roles come from DESIGN.md, section 3. */
 :root {
   color-scheme: light;
-  --page: #fffdf8;
-  --card: #fff8ec;
-  --text: #241b18;
-  --text-muted: #756761;
-  --accent: #8b3729;
-  --on-accent: #ffffff;
-  --border: #ecdfcb;
-  --control-border: #9a877e;
-  --focus: #8b3729;
-  --error: #a3261b;
+  --page: #f8f9fa;
+  --card: #ffffff;
+  --pad: #ffffff;
+  --text: #14161d;
+  --text-muted: #566072;
+  --accent: #d97706;
+  --accent-text: #b45309;
+  --on-accent: #0d0e12;
+  --sam: #dc2626;
+  --on-sam: #ffffff;
+  --khali: #0284c7;
+  --border: #e2e8f0;
+  --control-border: #7b8698;
+  --focus: #b45309;
+  --error: #b91c1c;
+  --on-error: #ffffff;
+  --success: #15703d;
+  --warning: #92500a;
+  --active-cell: #fef3c7;
+  --active-cell-outline: #b45309;
+  --muted-cell: #f1f4f8;
+  --scrim: rgba(13, 14, 18, 0.5);
+  --active-glow: 0 0 18px 2px rgba(217, 119, 6, 0.38);
+  --hero-glow: rgba(245, 158, 11, 0.34);
+  /* Harmonium keys look the same in both themes. */
+  --key-white: #f8f6f0;
+  --key-black: #1b1c22;
+  --key-line: #5b6070;
+  --shadow-pad: 0 1px 2px rgba(20, 22, 29, 0.08);
+  --shadow-1: 0 6px 20px -8px rgba(20, 22, 29, 0.22);
+  --shadow-2: 0 16px 48px -8px rgba(20, 22, 29, 0.32);
 
-  --font: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-xs: 11.52px;
-  --font-sm: 12.16px;
-  --font-md: 12.8px;
-  --font-lg: 13.12px;
-  --font-xl: 13.44px;
-  --font-2xl: 13.76px;
-  --font-3xl: 14.08px;
-  --font-4xl: 15.2px;
-  --font-base: 16px;
-  --line: 25.6px;
+  --font: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Devanagari', Mangal, sans-serif;
+  --font-xs: 0.75rem;
+  --font-sm: 0.875rem;
+  --font-md: 1rem;
+  --font-lg: 1.125rem;
+  --font-xl: 1.25rem;
+  --font-2xl: 1.5rem;
+  --font-3xl: 1.875rem;
+  --font-4xl: 2.25rem;
+  --line: 1.5;
+  --line-tight: 1.25;
 
   --space-1: 4px;
-  --space-2: 6.4px;
-  --space-3: 7.2px;
-  --space-4: 11.2px;
-  --space-5: 11.52px;
-  --space-6: 12px;
-  --space-7: 12.8px;
-  --space-8: 16px;
+  --space-2: 6px;
+  --space-3: 8px;
+  --space-4: 10px;
+  --space-5: 12px;
+  --space-6: 14px;
+  --space-7: 16px;
+  --space-8: 20px;
+  --space-9: 24px;
+  --space-10: 32px;
+  --space-11: 40px;
+  --space-12: 48px;
 
-  --radius-xs: 9px;
-  --radius-sm: 24px;
-  --radius-md: 30px;
-  --radius-lg: 999px;
-  --shadow-1: rgba(103, 37, 28, 0.22) 0px 12px 34px 0px;
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --control: 40px;
+  --content: 1440px;
+  --gutter: var(--space-9);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --page: #090909;
-  --card: #191412;
-  --text: #fff8ec;
-  --text-muted: #b9aaa3;
-  --accent: #e58f7b;
-  --on-accent: #090909;
-  --border: #35291f;
-  --control-border: #7d6d66;
-  --focus: #e58f7b;
-  --error: #ff9c8f;
+  --page: #0d0e12;
+  --card: #171923;
+  --pad: #1f2230;
+  --text: #f8fafc;
+  --text-muted: #a3abbf;
+  --accent: #f59e0b;
+  --accent-text: #f59e0b;
+  --on-accent: #0d0e12;
+  --sam: #ef4444;
+  --on-sam: #0d0e12;
+  --khali: #38bdf8;
+  --border: #282c3a;
+  --control-border: #6f7891;
+  --focus: #fbbf24;
+  --error: #f87171;
+  --on-error: #0d0e12;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --active-cell: #46300b;
+  --active-cell-outline: #f59e0b;
+  --muted-cell: #12141b;
+  --scrim: rgba(5, 6, 9, 0.74);
+  --active-glow: 0 0 22px 2px rgba(245, 158, 11, 0.5);
+  --hero-glow: rgba(245, 158, 11, 0.3);
+  --shadow-pad: inset 0 1px 0 rgba(248, 250, 252, 0.05), 0 2px 4px rgba(0, 0, 0, 0.35);
+  --shadow-1: 0 6px 20px -8px rgba(0, 0, 0, 0.7);
+  --shadow-2: 0 16px 48px -8px rgba(0, 0, 0, 0.9);
 }
+
+@media (width < 1024px) { :root { --gutter: var(--space-7); } }
+@media (width < 640px) { :root { --gutter: var(--space-5); } }

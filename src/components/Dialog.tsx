@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { create } from 'zustand';
 import styles from './Dialog.module.css';
 
@@ -6,7 +6,8 @@ import styles from './Dialog.module.css';
 export function Dialog({ title, children, onClose }: { title: string; children: ReactNode; onClose(): void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  useEffect(() => {
+  // Closed before it leaves the page, so the browser gives focus back to where it was.
+  useLayoutEffect(() => {
     const el = ref.current!;
     if (!el.open) el.showModal();
     return () => el.close();
@@ -20,6 +21,10 @@ export function Dialog({ title, children, onClose }: { title: string; children: 
 }
 
 export const dialogStyles = styles;
+
+const DESTRUCTIVE = ['Delete', 'Discard', 'Replace'];
+const look = (action: string, isLast: boolean) =>
+  DESTRUCTIVE.includes(action) ? (isLast ? 'btn-danger-solid' : 'btn-danger') : isLast ? 'btn-primary' : '';
 
 type Question = { title: string; body: ReactNode; actions: string[]; answer(action: string | null): void };
 const useQuestion = create<{ question: Question | null }>(() => ({ question: null }));
@@ -43,7 +48,7 @@ export function Questions() {
       <div className={styles.actions}>
         <button type="button" className="btn" onClick={() => question.answer(null)}>{question.actions.length ? 'Cancel' : 'Close'}</button>
         {question.actions.map((action, i) => (
-          <button key={action} type="button" className={`btn ${i === question.actions.length - 1 ? 'btn-primary' : ''}`} onClick={() => question.answer(action)}>
+          <button key={action} type="button" className={`btn ${look(action, i === question.actions.length - 1)}`} onClick={() => question.answer(action)}>
             {action}
           </button>
         ))}

@@ -1,6 +1,7 @@
 import { STRUCTURES, taalFields, type Composition, type CompositionType, type Part, type Section, type SectionKind } from './composition';
 import type { Cell } from './notation';
 import type { Taal } from './taals';
+import { DEFAULT_BPM } from './tempo';
 
 const partOf = (c: Composition, kind: SectionKind): Part | undefined => STRUCTURES[c.type].find((p) => p.kind === kind);
 const countOf = (c: Composition, kind: SectionKind) => c.sections.filter((s) => s.kind === kind).length;
@@ -32,7 +33,7 @@ export function createComposition(type: CompositionType, taal: Taal, name: strin
     name,
     type,
     ...taalFields(taal),
-    defaults: { bpm: 80, lay: '1', avartansPerLay: 2 },
+    defaults: { bpm: DEFAULT_BPM, lay: '1', avartansPerLay: 2 },
     sections: STRUCTURES[type].filter((p) => p.min > 0).map(newSection),
   });
 }

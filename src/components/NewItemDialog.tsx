@@ -1,12 +1,8 @@
 import { useState } from 'react';
-import type { CompositionType } from '../domain/composition';
+import { TYPE_LABELS as TYPES, type CompositionType } from '../domain/composition';
 import { TAALS, type Taal } from '../domain/taals';
 import { Dialog, dialogStyles as styles } from './Dialog';
 import { TaalPicker } from './TaalPicker';
-
-const TYPES: Record<CompositionType, string> = {
-  kayda: 'Kayda', theka: 'Taal and variations', rela: 'Rela', chakradhar: 'Chakradhar', custom: 'Free form',
-};
 
 export function NewItemDialog({ onCreate, onClose }: {
   onCreate(type: CompositionType, taal: Taal, name: string): void; onClose(): void;
@@ -24,6 +20,26 @@ export function NewItemDialog({ onCreate, onClose }: {
           <select className="field" value={type} onChange={(e) => setType(e.target.value as CompositionType)}>
             {Object.entries(TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
+        </label>
+        <TaalPicker taal={taal} onChange={setTaal} />
+        <div className={styles.actions}>
+          <button type="button" className="btn" onClick={onClose}>Cancel</button>
+          <button type="submit" className="btn btn-primary">Create</button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+export function NewLehraDialog({ taal: initial, onCreate, onClose }: { taal: Taal; onCreate(taal: Taal, name: string): void; onClose(): void }) {
+  const [taal, setTaal] = useState(initial);
+  const [name, setName] = useState('');
+  const suggestion = `My ${taal.name} lehra`;
+  return (
+    <Dialog title="New lehra" onClose={onClose}>
+      <form className={styles.form} onSubmit={(e) => { e.preventDefault(); onCreate(taal, name.trim() || suggestion); }}>
+        <label>Name
+          <input className="field" value={name} maxLength={200} placeholder={suggestion} onChange={(e) => setName(e.target.value)} />
         </label>
         <TaalPicker taal={taal} onChange={setTaal} />
         <div className={styles.actions}>

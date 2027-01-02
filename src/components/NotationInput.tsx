@@ -48,7 +48,7 @@ export function NotationInput({ section, taal, type }: { section: Section; taal:
   const errors = useEditor((s) => s.errors[section.id]);
   const { setText, load } = useEditor.getState();
   const on = useKeyboard((s) => s.on);
-  const issuesId = useId();
+  const id = useId();
   const issues = errors ?? (typed === undefined ? parseSection(section, taal).issues : []);
   const text = typed ?? section.notation;
   const density = STRUCTURES[type].find((p) => p.kind === section.kind)!.density;
@@ -75,17 +75,19 @@ export function NotationInput({ section, taal, type }: { section: Section; taal:
 
   return (
     <div className={styles.wrap}>
+      <label htmlFor={id}>{section.title} bols</label>
+      <p id={`${id}-hint`} className={styles.hint}>{HINTS[density]}</p>
       <textarea
         className={`field ${styles.text}`} rows={Math.min(6, Math.max(2, text.split('\n').length))}
-        aria-label={`${section.title} bols`} aria-invalid={!!errors} aria-describedby={issuesId}
-        data-section={section.id} placeholder={HINTS[density]} value={text}
+        id={id} aria-invalid={!!errors} aria-describedby={`${id}-hint ${id}-issues`}
+        data-section={section.id} data-title={section.title} value={text}
         inputMode={on ? 'none' : 'text'} autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false}
         onChange={(e) => setText(section.id, e.target.value)}
         onFocus={(e) => useKeyboard.setState({ field: e.currentTarget })}
         onKeyDown={onKeyDown}
       />
       <div className={styles.row}>
-        <button type="button" className="btn" disabled={typed === undefined} onClick={() => load(section.id)}>Load bols into grid</button>
+        <button type="button" className="btn btn-primary" disabled={typed === undefined} onClick={() => load(section.id)}>Load bols into grid</button>
         <button
           type="button" role="switch" aria-checked={on} className={`btn ${styles.switch}`} aria-label="Bol keyboard"
           onClick={(e) => {
@@ -99,7 +101,7 @@ export function NotationInput({ section, taal, type }: { section: Section; taal:
           Bol keyboard: {on ? 'on' : 'off'}
         </button>
       </div>
-      <ul id={issuesId} className={styles.issues} aria-live="polite">
+      <ul id={`${id}-issues`} className={styles.issues} aria-live="polite">
         {issues.map((issue, i) => (
           <li key={i} className={issue.severity === 'error' ? 'error-text' : styles.warning}>{issue.message}</li>
         ))}

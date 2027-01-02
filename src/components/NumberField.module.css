@@ -1,0 +1,17 @@
+.wrap { position: relative; display: inline-block; }
+.wrap input { width: 5em; }
+.note {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--error);
+  border-radius: var(--radius-xs);
+  background: var(--card);
+  font-size: var(--font-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--error);
+}
+.note:empty { display: none; }

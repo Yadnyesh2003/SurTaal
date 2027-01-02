@@ -1,9 +1,9 @@
 import { resolveBol } from '../domain/bols';
 import type { LayMode } from '../domain/composition';
-import { harmoniumKey, parseLehra, type Lehra } from '../domain/lehra';
+import { harmoniumKey, HIGHEST, parseLehra, swaraAt, type Lehra } from '../domain/lehra';
 import type { Taal } from '../domain/taals';
 import type { CellRef, Timeline } from '../domain/timeline';
-import { LehraVoice, type PlayNote } from './lehraVoice';
+import { LehraVoice, type NoteHandle, type PlayNote } from './lehraVoice';
 import { makeLoopable } from './loopBuffer';
 import { loadSamples } from './samples';
 import { TablaVoice, type PlaySample } from './tablaVoice';
@@ -19,6 +19,7 @@ const LOOP_TAIL = 0.3;
 const LOOP_FADE = 0.25;
 const ATTACK = 0.02;
 const RELEASE = 0.06;
+const TAP = 0.25;
 
 const keysOf = (lehra: Lehra | null, saOffset: number) =>
   new Set(lehra ? parseLehra(lehra.notation).map((n) => harmoniumKey(n.swara, n.octave, saOffset)) : []);
@@ -37,7 +38,17 @@ class Engine {
   private matras = 16;
   private stopTimer: (() => void) | null = null;
 
-  private transport = new Transport(() => this.ctx?.currentTime ?? 0);
+  /** Called when the tabla has played everything and playback has stopped. */
+  onEnd = () => {};
+
+  private transport: Transport = new Transport(
+    () => this.ctx?.currentTime ?? 0,
+    () => (this.transport.isEnabled('tabla') ? this.tabla.end() : null),
+    () => {
+      this.stop();
+      this.onEnd();
+    },
+  );
   private playTabla: PlaySample = (key, when, gain, detune) => {
     const source = this.ctx!.createBufferSource();
     source.buffer = this.tablaSamples.get(key)!;
@@ -118,7 +129,11 @@ class Engine {
 
   /** Loads the keys this lehra needs in this Sa. */
   async prepareLehra(lehra: Lehra | null, saOffset: number): Promise<void> {
-    const samples = await loadSamples(this.context(), 'harmonium', keysOf(lehra, saOffset));
+    await this.loadKeys(keysOf(lehra, saOffset));
+  }
+
+  private async loadKeys(keys: Iterable<string>): Promise<void> {
+    const samples = await loadSamples(this.context(), 'harmonium', keys);
     for (const [key, buffer] of samples) {
       if (this.harmonium.has(key)) continue;
       const rate = buffer.sampleRate;
@@ -130,18 +145,22 @@ class Engine {
     }
   }
 
-  /** Whether everything the current lehra needs has been loaded. */
-  lehraReady(): boolean {
-    return [...keysOf(this.lehraNow, this.saOffset)].every((key) => this.harmonium.has(key));
+  /** Whether everything a lehra needs has been loaded. */
+  lehraReady(lehra = this.lehraNow, saOffset = this.saOffset): boolean {
+    return [...keysOf(lehra, saOffset)].every((key) => this.harmonium.has(key));
   }
 
   start(bpm: number, voices: Record<VoiceId, boolean>): void {
     this.stop();
-    this.tabla.reset();
+    this.tabla.begin();
     this.transport.setEnabled('tabla', voices.tabla);
     this.transport.setEnabled('lehra', voices.lehra);
     this.transport.start(bpm);
-    this.stopTimer = startTimer(() => this.transport.tick());
+    this.stopTimer = startTimer(() => this.tick());
+  }
+
+  tick(): void {
+    this.transport.tick();
   }
 
   stop(): void {
@@ -150,7 +169,18 @@ class Engine {
     this.transport.stop();
   }
 
+  /** Keeps the place in the piece. Everything can still be changed meanwhile. */
+  pause(): void {
+    this.transport.pause();
+  }
+
+  resume(bpm: number): void {
+    this.context();
+    this.transport.resume(bpm);
+  }
+
   setVoice(id: VoiceId, on: boolean): void {
+    if (id === 'tabla' && on && !this.transport.isEnabled('tabla')) this.tabla.begin();
     this.transport.setEnabled(id, on);
   }
 
@@ -164,10 +194,11 @@ class Engine {
     this.transport.setEnabled('lehra', was);
   }
 
-  setTimeline(taal: Taal, timeline: Timeline): void {
+  /** A looped timeline repeats until stopped. Any other is played as often as setLay says, then everything stops. */
+  setTimeline(taal: Taal, timeline: Timeline, loop: boolean): void {
     this.matras = taal.matras;
     this.tabla.setAccents(taal);
-    this.tabla.setTimeline(timeline);
+    this.tabla.setTimeline(timeline, loop);
     this.transport.refresh('tabla');
   }
 
@@ -200,9 +231,38 @@ class Engine {
     strokes.forEach((stroke, i) => this.tabla.strike(stroke, now + i * 0.11));
   }
 
+  /** Loads the whole keyboard in the current Sa. */
+  async prepareHarmonium(): Promise<void> {
+    await this.loadKeys(Array.from({ length: HIGHEST + 1 }, (_, i) => this.keyAt(i)));
+  }
+
+  /** Sounds a harmonium key, counted in semitones from the lowest Sa, until the returned function is called. */
+  pressNote(semitone: number): { ready: Promise<void>; release(): void } {
+    let note: NoteHandle | null = null;
+    let over = false;
+    const release = () => note?.release(this.ctx!.currentTime);
+    const ready = this.loadKeys([this.keyAt(semitone)]).then(() => {
+      const { swara, octave } = swaraAt(semitone);
+      const now = this.ctx!.currentTime;
+      note = this.playNote({ start: 0, duration: 0, swara, octave }, now);
+      if (over) note.release(now + TAP); // let go before it was loaded
+    });
+    return { ready, release: () => { over = true; release(); } };
+  }
+
+  private keyAt(semitone: number): string {
+    const { swara, octave } = swaraAt(semitone);
+    return harmoniumKey(swara, octave, this.saOffset);
+  }
+
+  /** The matra being heard, with its fraction. Null when stopped. */
+  matraNow(): number | null {
+    return this.transport.position(this.ctx?.outputLatency || 0);
+  }
+
   /** What is being heard now. Null when stopped. */
   playhead(): Playhead | null {
-    const position = this.transport.position(this.ctx?.outputLatency || 0);
+    const position = this.matraNow();
     if (position === null) return null;
     const matra = Math.max(0, position);
     const cell = this.tabla.cellAt(matra);

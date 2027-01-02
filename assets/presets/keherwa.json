@@ -5,7 +5,7 @@
   "type": "theka",
   "taalId": "keherwa",
   "defaults": {
-    "bpm": 80,
+    "bpm": 100,
     "lay": "1",
     "avartansPerLay": 2
   },

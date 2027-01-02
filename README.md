@@ -37,7 +37,17 @@ Text plays exactly as written: a dohra written as `[dha dha] [ti te]` is already
 
 ## Adding a lehra
 
-Add a file to `assets/lehras/`, using one of those there as a model. `S r R g G M M# P d D n N` are the notes (`M#` is tivra), `'` is the upper octave, `.` the lower, `-` holds the note, and `[M P]` splits a matra. The lehras included are drafts and should be checked by a musician.
+An instructor can play or write one under **Instructor > Lehras**. It is saved in that browser, and students using the same browser can choose it. To ship it with the site:
+
+1. Press **Export** there.
+2. Add what is in the file to the list in `assets/lehras/lehras.json`. The first lehra that fits a taal is its default.
+3. Build again.
+
+`S r R g G M M' P d D n N` are the notes, named as in `assets/harmonium-v1/harmonium-mapping.json` (`M'` is tivra). `S'` is the upper octave, `,N` the lower, `-` holds the note, and `[M P]` splits a matra. Notes go from `,S` to `g'`, which can be played in every Sa. Most lehras included were written by AI. They are marked as drafts and should be checked by a musician.
+
+## Design
+
+`DESIGN.md` describes the look. All colors, sizes and spacing are tokens in `src/styles/tokens.css`. Images, with their source and license, are listed in `assets/images/README.md`.
 
 ## Code
 
