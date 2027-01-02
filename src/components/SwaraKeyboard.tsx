@@ -5,10 +5,10 @@ import styles from './SwaraKeyboard.module.css';
 const OCTAVES = ['Lower octave', 'Middle octave', 'Upper octave'];
 
 /** The lehra keys as plain buttons, like the bol keyboard. */
-export function SwaraKeyboard({ canWrite, ...handlers }: LehraKeyHandlers & { canWrite: boolean }) {
-  const buttonProps = useLehraKeys(handlers, true);
+export function SwaraKeyboard({ canWrite, fill, ...handlers }: LehraKeyHandlers & { canWrite: boolean; fill?: boolean }) {
+  const buttonProps = useLehraKeys(handlers, !fill);
   return (
-    <div className={styles.groups}>
+    <div className={`${styles.groups} ${fill ? styles.fill : ''}`}>
       {OCTAVES.map((title, octave) => (
         <div key={title} role="group" aria-label={title} className={styles.group}>
           <h3>{title}</h3>

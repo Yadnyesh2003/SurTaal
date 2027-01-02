@@ -20,10 +20,10 @@ const LAYS: [LayMode, string][] = [
 ];
 const MODES: [PlayMode, string][] = [['tabla', 'Tabla'], ['lehra', 'Lehra'], ['both', 'Both']];
 const SA = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const CONTROLS = 'input, textarea, select, button, a, [contenteditable], [role=dialog]';
+export const CONTROLS = 'input, textarea, select, button, a, [contenteditable], [role=dialog]';
 
 /** Starts, pauses or carries on. While the first sounds load, it cancels. */
-function togglePlay(mode: PlayMode): void {
+export function togglePlay(mode: PlayMode): void {
   const { status, paused, play, pause, resume, stop } = usePlayer.getState();
   if (status === 'stopped') void play(mode);
   else if (status === 'loading') stop();

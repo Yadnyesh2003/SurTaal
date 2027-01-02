@@ -10,10 +10,10 @@ export function toast(message: string): void {
   timer = setTimeout(() => useStore.setState({ message: '' }), 5000);
 }
 
-export function Toast() {
+export function Toast({ className = '' }: { className?: string }) {
   const message = useStore((s) => s.message);
   return (
-    <div role="status" className={styles.region}>
+    <div role="status" className={`${styles.region} ${className}`}>
       {message && <p className={styles.toast}>{message}</p>}
     </div>
   );

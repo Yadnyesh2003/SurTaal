@@ -1,0 +1,24 @@
+.hint { font-size: var(--font-sm); color: var(--text-muted); }
+.text { display: grid; gap: var(--space-2); margin-top: var(--space-7); padding-top: var(--space-6); border-top: 1px solid var(--border); }
+.text label { font-size: var(--font-sm); font-weight: 600; }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.line input { flex: 1 1 240px; min-width: 0; font-size: var(--font-md); }
+.error { margin-top: var(--space-2); }
+.error:empty { display: none; }
+
+.compact { position: relative; }
+.compact .text { display: block; margin: 0; padding: 0; border: 0; }
+.compact .line { flex-wrap: nowrap; gap: var(--space-2); }
+.compact .line input { flex-basis: 0; }
+/* Over the top of the keys, so that they do not move. */
+.compact .error {
+  position: absolute;
+  z-index: 3;
+  top: 100%;
+  right: 0;
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--error);
+  border-radius: var(--radius-xs);
+  background: var(--card);
+  pointer-events: none;
+}
